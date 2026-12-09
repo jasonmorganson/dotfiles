@@ -2,16 +2,31 @@
 #MISE description="Refresh GitHub-derived Git identity and signing keys."
 set -eu
 
-if [ -z "${GITHUB_USER:-}" ]; then
-    GITHUB_USER=$(mise exec -- gh api user --jq 'select(.type == "User") | .login' 2>/dev/null) || GITHUB_USER=
-fi
-if [ -n "$GITHUB_USER" ]; then
-    mise exec -- gh api "users/${GITHUB_USER}" --jq '
-        "[user]",
-        "    name = \((.name // .login) | @json)",
-        "    email = \(((.id | tostring) + "+" + .login + "@users.noreply.github.com") | @json)"
-    ' > ~/.config/git/user
+filter='
+    .login,
+    "[user]",
+    "    name = \((.name // .login) | @json)",
+    "    email = \("\(.id)+\(.login)@users.noreply.github.com" | @json)"
+'
 
-    signing_keys=$(mise exec -- gh api --paginate "users/${GITHUB_USER}/ssh_signing_keys" --jq '.[].key')
-    printf '%s' "$signing_keys" | sed "s/^/${GITHUB_USER} /" > ~/.ssh/allowed_signers
+if [ -n "${GITHUB_USER:-}" ]; then
+    profile=$(gh api "users/$GITHUB_USER" --jq "$filter")
+else
+    profile=$(gh api user --jq "select(.type == \"User\") | ($filter)" 2>/dev/null) || profile=
 fi
+
+[ -n "$profile" ] || exit 0
+
+newline='
+'
+login=${profile%%"$newline"*}
+case "$login" in
+'' | *[!abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-]*)
+    printf '%s\n' 'GitHub returned an invalid login' >&2
+    exit 1
+    ;;
+esac
+
+keys=$(gh api --paginate "users/$login/ssh_signing_keys" --jq ".[].key | \"$login \" + .")
+printf '%s\n' "${profile#*"$newline"}" >~/.config/git/user
+printf '%s%s' "$keys" "${keys:+$newline}" >~/.ssh/allowed_signers

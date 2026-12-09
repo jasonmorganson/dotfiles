@@ -11,64 +11,97 @@ fi
 fixture_home="$(mktemp -d)"
 trap 'rm -rf "$fixture_home"' EXIT
 
-gh() {
-    endpoint=''
-    for arg in "$@"; do
-        case "$arg" in
-            user|users/*) endpoint=$arg ;;
-        esac
-    done
-    case "$endpoint" in
-        user) return 1 ;;
-        users/fixture-user)
-            printf '%s\n' '[user]' '    name = "Fixture User"' \
-                '    email = "7+fixture-user@users.noreply.github.com"'
-            ;;
-        users/fixture-user/ssh_signing_keys)
-            printf '%s\n' 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixture fixture@example'
-            ;;
-        *) return 1 ;;
+mkdir -p "$fixture_home/bin" "$fixture_home/.config/git" "$fixture_home/.ssh"
+cat >"$fixture_home/bin/gh" <<'GH'
+#!/bin/sh
+set -eu
+endpoint=''
+for arg in "$@"; do
+    case "$arg" in
+        user|users/*) endpoint=$arg ;;
     esac
-}
-
-mise() {
-    if [ "$1" = exec ] && [ "$2" = -- ]; then
-        shift 2
-        "$@"
-        return
-    fi
-    return 1
-}
+done
+printf '%s\n' "$endpoint" >> "$HOME/api-calls"
+case "$endpoint" in
+    user|users/Fixture-User)
+        if [ "$endpoint" = user ] && [ "${FIXTURE_AUTHENTICATED:-0}" = 0 ]; then
+            return 1
+        fi
+        printf '%s\n' 'fixture-user' '[user]' '    name = "Fixture User"' \
+            '    email = "7+fixture-user@users.noreply.github.com"'
+        ;;
+    users/fixture-user/ssh_signing_keys)
+        test "$2" = --paginate
+        case "${FIXTURE_SIGNERS:-present}" in
+            failed) exit 23 ;;
+            empty) exit 0 ;;
+        esac
+        printf '%s\n' 'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixture fixture@example' \
+            'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISecond second@example'
+        ;;
+    *) return 1 ;;
+esac
+GH
+chmod +x "$fixture_home/bin/gh"
 
 HOME="$fixture_home"
 export HOME
-fixture_bin="$fixture_home/bin"
-mkdir -p "$fixture_bin" "$HOME/.config/git" "$HOME/.ssh"
-printf '%s\n' 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExisting existing@example' > "$HOME/.ssh/authorized_keys"
-PATH="$fixture_bin:$PATH"
+printf '%s\n' 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExisting existing@example' >"$HOME/.ssh/authorized_keys"
+PATH="$HOME/bin:$PATH"
 export PATH
 
 GITHUB_USER=
 export GITHUB_USER
-. "$github"
+"$github"
 
 [ ! -e "$HOME/.config/git/user" ] ||
-    { echo "bootstrap must not write Git identity without a GitHub user" >&2; exit 1; }
+    {
+        echo "bootstrap must not write Git identity without a GitHub user" >&2; exit 1
+    }
 
-GITHUB_USER=fixture-user
+: >"$HOME/api-calls"
+FIXTURE_AUTHENTICATED=1 "$github"
+printf '%s\n' user users/fixture-user/ssh_signing_keys >"$HOME/expected-api-calls"
+cmp "$HOME/expected-api-calls" "$HOME/api-calls"
+cp "$HOME/.config/git/user" "$HOME/auto-identity"
+cp "$HOME/.ssh/allowed_signers" "$HOME/auto-signers"
+
+: >"$HOME/api-calls"
+GITHUB_USER=Fixture-User
 export GITHUB_USER
-. "$github"
+"$github"
+printf '%s\n' users/Fixture-User users/fixture-user/ssh_signing_keys >"$HOME/expected-api-calls"
+cmp "$HOME/expected-api-calls" "$HOME/api-calls"
+cmp "$HOME/auto-identity" "$HOME/.config/git/user"
+cmp "$HOME/auto-signers" "$HOME/.ssh/allowed_signers"
 
 grep -Fq 'name = "Fixture User"' "$HOME/.config/git/user" ||
-    { echo "bootstrap must derive the Git user name" >&2; exit 1; }
+    {
+        echo "bootstrap must derive the Git user name" >&2; exit 1
+    }
 grep -Fq 'email = "7+fixture-user@users.noreply.github.com"' "$HOME/.config/git/user" ||
-    { echo "bootstrap must derive the Git noreply email" >&2; exit 1; }
+    {
+        echo "bootstrap must derive the Git noreply email" >&2; exit 1
+    }
 if grep -Fq 'signingkey' "$HOME/.config/git/user"; then
     echo "bootstrap must not write static signing configuration" >&2
     exit 1
 fi
-grep -Fq 'fixture-user ssh-ed25519' "$HOME/.ssh/allowed_signers" ||
-    { echo "bootstrap must derive allowed signers from GitHub signing keys" >&2; exit 1; }
+printf '%s\n' 'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixture fixture@example' \
+    'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISecond second@example' >"$HOME/expected-signers"
+cmp "$HOME/expected-signers" "$HOME/.ssh/allowed_signers"
+
+status=0
+FIXTURE_SIGNERS=failed "$github" || status=$?
+test "$status" = 23
+cmp "$HOME/auto-identity" "$HOME/.config/git/user"
+cmp "$HOME/expected-signers" "$HOME/.ssh/allowed_signers"
+
+FIXTURE_SIGNERS=empty "$github"
+test -f "$HOME/.ssh/allowed_signers"
+test ! -s "$HOME/.ssh/allowed_signers"
 grep -Fq 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExisting' "$HOME/.ssh/authorized_keys" ||
-    { echo "GitHub refresh must not manage authorized keys" >&2; exit 1; }
+    {
+        echo "GitHub refresh must not manage authorized keys" >&2; exit 1
+    }
 echo "GitHub refresh fixtures passed"
