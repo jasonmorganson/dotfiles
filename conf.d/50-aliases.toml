@@ -6,10 +6,3 @@ dotfiles = "mise bootstrap --update --yes --force-dotfiles"
 # Habits
 ag = "rg"
 vi = "hx"
-
-# ls
-l = "eza"
-ls = "eza"
-la = "eza --all"
-ll = "eza --long"
-lt = "eza --tree"

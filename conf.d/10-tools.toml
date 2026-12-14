@@ -1,10 +1,7 @@
 [tools]
-"aqua:eza-community/eza" = { version = "latest", os = ["linux"] }
-"conda:eza" = { version = "latest", os = ["macos"] }
 fzf = "latest"
 helix = "latest"
 starship = "latest"
-vivid = "latest"
 cargo-binstall = "latest"
 "aqua:BurntSushi/ripgrep" = "latest"
 "github:openai/symphony" = { version = "latest", bin = "symphony" }
