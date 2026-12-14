@@ -57,6 +57,15 @@ dotfiles
 
 > `mise bootstrap --adopt jasonmorganson/dotfiles --update --yes --force-dotfiles`
 
+Bootstrap requires mise v2026.11.15 or newer for Git settings. Preview changes
+with `mise bootstrap settings apply git --dry-run`. Bootstrap replaces the full
+`include.path` list and the conditional lists for `~/` and `/workspace/`. Keep
+additional includes in the corresponding arrays in `conf.d/25-git.toml`.
+
+The global Git ignore file covers machine metadata, editor backups, local mise
+overrides, environment files, and credentials. Add dependency directories and
+build outputs to each project’s `.gitignore`.
+
 Bootstrap requires Git 2.54 or newer and installs mise-managed hk globally
 with config-based Git hooks. On macOS it installs a current Git through
 Homebrew when the active version is too old; repositories without `hk.pkl`
@@ -66,8 +75,7 @@ See [reference](https://mise.jdx.dev/).
 
 ### macOS Touch ID for `sudo`
 
-The bootstrap requires mise `v2026.9.6` or newer for declarative directories,
-directory-backed dotfiles, and privileged system files. On macOS, it
+On macOS, bootstrap
 declaratively maintains `/etc/pam.d/sudo_local` with Touch ID enabled, using
 Apple’s update-persistent sudo override. Inspect the planned change before
 applying it:

@@ -24,7 +24,7 @@ if grep -Fq 'dotfiles.root' "$config"; then
     echo "global config must use mise's default dotfiles root" >&2
     exit 1
 fi
-grep -Fq 'source = "../home/.config/git"' "$dotfiles_config" ||
+grep -Fq 'source = "../home/.config/git/local"' "$dotfiles_config" ||
     { echo "dotfile sources must be explicit and relative to the global configuration" >&2; exit 1; }
 
 if grep -Eq 'sudo|MISE_INSTALL_PATH|/usr/local/bin/mise' "$installer"; then

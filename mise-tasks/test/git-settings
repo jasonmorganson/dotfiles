@@ -1,0 +1,87 @@
+#!/bin/sh
+#MISE description="Check Git bootstrap on fresh and existing configurations."
+set -eu
+
+root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+cd "$fixture"
+fixture=$(pwd -P)
+export MISE_TRUSTED_CONFIG_PATHS="$(pwd -P)"
+export MISE_CONFIG_DIR="$fixture/mise" MISE_STATE_DIR="$fixture/state"
+export MISE_GLOBAL_CONFIG_FILE="$MISE_CONFIG_DIR/config.toml"
+mkdir -p "$MISE_CONFIG_DIR/conf.d"
+cp "$root/config.toml" "$MISE_GLOBAL_CONFIG_FILE"
+cp "$root/conf.d/25-git.toml" "$MISE_CONFIG_DIR/conf.d/"
+
+for scenario in fresh existing; do
+    export GIT_CONFIG_GLOBAL="$fixture/$scenario"
+    if [ "$scenario" = existing ]; then
+        git config --global color.ui never
+        git config --global push.default current
+        git config --global include.path push
+        git config --global --add include.path gitalias
+        git config --global 'includeIf.gitdir:~/.path' user
+        git config --global hook.hk-pre-commit.event pre-commit
+        git config --global alias.local status
+    fi
+    mise bootstrap settings apply git
+    test "$(git config --global help.autocorrect)" = prompt
+    if [ "$scenario" = fresh ]; then
+        if git config --global --get-regexp '^(color\.ui|push\.default)$'; then
+            echo "Bootstrap should inherit Git defaults" >&2
+            exit 1
+        fi
+        for section in branch diff status; do
+            test "$(git config --global --get-colorbool "color.$section" true)" = true
+            test "$(git config --global --get-colorbool "color.$section" false)" = false
+        done
+    else
+        test "$(git config --global color.ui)" = never
+        test "$(git config --global push.default)" = current
+    fi
+    test "$(git config --global --get-all include.path)" = '~/.local/share/mise/repos/gitalias/gitalias.txt'
+    test "$(git config --global --get-all 'includeIf.gitdir:~/.path')" = '~/.config/git/local
+~/.config/git/user'
+    test "$(git config --global --get-all 'includeIf.gitdir:/workspace/.path')" = '~/.config/git/codespaces'
+    if [ "$scenario" = existing ]; then
+        test "$(git config --global hook.hk-pre-commit.event)" = pre-commit
+        test "$(git config --global alias.local)" = status
+    fi
+    cp "$GIT_CONFIG_GLOBAL" before
+    mise bootstrap settings apply git
+    cmp before "$GIT_CONFIG_GLOBAL"
+    mise bootstrap settings status git --missing >/dev/null
+done
+
+# Map both Git directory conditions into the fixture without touching real profiles.
+export GIT_CONFIG_GLOBAL="$fixture/profiles"
+mkdir -p repos/gitalias
+git config --file repos/gitalias/gitalias.txt alias.fixture-status status
+sed -e "s|~/.local/share/mise/repos/|$fixture/repos/|g" \
+    -e "s|gitdir:~/|gitdir:$fixture/local/|g" \
+    -e "s|gitdir:/workspace/|gitdir:$fixture/workspace/|g" \
+    -e "s|~/.config/git/|$fixture/profiles.d/|g" fresh > "$GIT_CONFIG_GLOBAL"
+mkdir profiles.d
+cp "$root/home/.config/git/local" "$root/home/.config/git/codespaces" profiles.d/
+git init -q local
+git init -q workspace
+git -C local fixture-status --porcelain >/dev/null
+test "$(git -C local config gpg.ssh.allowedSignersFile)" = '~/.ssh/allowed_signers'
+test "$(git -C local config gpg.format)" = ssh
+test "$(git -C local config user.signingKey)" = '~/.ssh/id_ed25519.pub'
+test "$(git -C local config --get-all credential.https://github.com.helper)" = '
+!gh auth git-credential'
+test "$(git -C workspace config gpg.program)" = /.codespaces/bin/gh-gpgsign
+test "$(git -C workspace config credential.helper)" = /.codespaces/bin/gitcredential_github.sh
+
+git -C local config core.excludesFile "$root/home/.config/git/ignore"
+for file in .env .env.local .DS_Store .mise.local.toml mise/dev.local.toml key.pem; do
+    git -C local check-ignore -q "$file"
+done
+for file in .env.example build/app dist/app node_modules/pkg .next/cache __pycache__/mod.pyc; do
+    if git -C local check-ignore -q "$file"; then
+        echo "Unexpected global exclusion for $file" >&2
+        exit 1
+    fi
+done
