@@ -4,10 +4,6 @@ set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
 github="$repo_root/tasks/github"
-if grep -Fq '\\"@users.noreply.github.com\\"' "$github"; then
-    echo "GitHub refresh must pass valid jq quoting to gh" >&2
-    exit 1
-fi
 fixture_home="$(mktemp -d)"
 trap 'rm -rf "$fixture_home"' EXIT
 
@@ -15,32 +11,43 @@ mkdir -p "$fixture_home/bin" "$fixture_home/.config/git" "$fixture_home/.ssh"
 cat >"$fixture_home/bin/gh" <<'GH'
 #!/bin/sh
 set -eu
-endpoint=''
-for arg in "$@"; do
-    case "$arg" in
-        user|users/*) endpoint=$arg ;;
-    esac
-done
-printf '%s\n' "$endpoint" >> "$HOME/api-calls"
-case "$endpoint" in
+test "$1" = api
+shift
+if [ "$1" = --paginate ]; then
+    shift
+    paginated=yes
+fi
+printf '%s\n' "$1" >>"$HOME/api-calls"
+test "$2" = --jq
+case "$1" in
     user|users/Fixture-User)
-        if [ "$endpoint" = user ] && [ "${FIXTURE_AUTHENTICATED:-0}" = 0 ]; then
-            return 1
-        fi
-        printf '%s\n' 'fixture-user' '[user]' '    name = "Fixture User"' \
-            '    email = "7+fixture-user@users.noreply.github.com"'
+        case "${FIXTURE_PROFILE:-user}" in
+            unauthenticated) exit 4 ;;
+            failed) exit 22 ;;
+            bot) response='{"type":"Bot","login":"fixture-bot","id":8}' ;;
+            missing) response='{"type":"User","login":"fixture-user","id":7,"name":null}' ;;
+            user) response='{"type":"User","login":"fixture-user","id":7,"name":"Fixture \"Test\" User"}' ;;
+        esac
         ;;
     users/fixture-user/ssh_signing_keys)
-        test "$2" = --paginate
+        test "${paginated:-}" = yes
+        if read -r unexpected; then
+            echo "Signing-key lookup consumed profile input" >&2
+            exit 1
+        fi
         case "${FIXTURE_SIGNERS:-present}" in
             failed) exit 23 ;;
-            empty) exit 0 ;;
+            empty) response='[]' ;;
+            present) response='[
+                {"key":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixture fixture@example"},
+                {"key":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISecond second@example"}
+            ]' ;;
         esac
-        printf '%s\n' 'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixture fixture@example' \
-            'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISecond second@example'
         ;;
-    *) return 1 ;;
+    *) exit 1 ;;
 esac
+printf '%s\n' "$response" | jq -r "$3"
+
 GH
 chmod +x "$fixture_home/bin/gh"
 
@@ -50,52 +57,54 @@ printf '%s\n' 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExisting existing@example' >
 PATH="$HOME/bin:$PATH"
 export PATH
 
-GITHUB_USER=
-export GITHUB_USER
-"$github"
-
-[ ! -e "$HOME/.config/git/user" ] ||
-    {
-        echo "bootstrap must not write Git identity without a GitHub user" >&2; exit 1
-    }
+identity="$HOME/.config/git/user"
+signers="$HOME/.ssh/allowed_signers"
+unset GITHUB_USER
+for profile in unauthenticated bot; do
+    FIXTURE_PROFILE="$profile" "$github" >"$HOME/message"
+    grep -Fq 'GitHub identity unavailable' "$HOME/message"
+    test ! -e "$identity"
+    test ! -e "$signers"
+done
 
 : >"$HOME/api-calls"
-FIXTURE_AUTHENTICATED=1 "$github"
+"$github" >"$HOME/message"
+grep -Fxq 'Git identity refreshed for fixture-user' "$HOME/message"
 printf '%s\n' user users/fixture-user/ssh_signing_keys >"$HOME/expected-api-calls"
 cmp "$HOME/expected-api-calls" "$HOME/api-calls"
-cp "$HOME/.config/git/user" "$HOME/auto-identity"
-cp "$HOME/.ssh/allowed_signers" "$HOME/auto-signers"
-
-: >"$HOME/api-calls"
-GITHUB_USER=Fixture-User
-export GITHUB_USER
-"$github"
-printf '%s\n' users/Fixture-User users/fixture-user/ssh_signing_keys >"$HOME/expected-api-calls"
-cmp "$HOME/expected-api-calls" "$HOME/api-calls"
-cmp "$HOME/auto-identity" "$HOME/.config/git/user"
-cmp "$HOME/auto-signers" "$HOME/.ssh/allowed_signers"
-
-grep -Fq 'name = "Fixture User"' "$HOME/.config/git/user" ||
-    {
-        echo "bootstrap must derive the Git user name" >&2; exit 1
-    }
-grep -Fq 'email = "7+fixture-user@users.noreply.github.com"' "$HOME/.config/git/user" ||
-    {
-        echo "bootstrap must derive the Git noreply email" >&2; exit 1
-    }
-if grep -Fq 'signingkey' "$HOME/.config/git/user"; then
+test "$(git config --file "$identity" --get user.name)" = 'Fixture "Test" User'
+test "$(git config --file "$identity" --get user.email)" = '7+fixture-user@users.noreply.github.com'
+if git config --file "$identity" --get user.signingkey; then
     echo "bootstrap must not write static signing configuration" >&2
     exit 1
 fi
 printf '%s\n' 'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixture fixture@example' \
     'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISecond second@example' >"$HOME/expected-signers"
-cmp "$HOME/expected-signers" "$HOME/.ssh/allowed_signers"
+cmp "$HOME/expected-signers" "$signers"
 
-status=0
-FIXTURE_SIGNERS=failed "$github" || status=$?
-test "$status" = 23
-cmp "$HOME/auto-identity" "$HOME/.config/git/user"
-cmp "$HOME/expected-signers" "$HOME/.ssh/allowed_signers"
+: >"$HOME/api-calls"
+export GITHUB_USER=Fixture-User
+FIXTURE_PROFILE=missing "$github"
+printf '%s\n' users/Fixture-User users/fixture-user/ssh_signing_keys >"$HOME/expected-api-calls"
+cmp "$HOME/expected-api-calls" "$HOME/api-calls"
+test "$(git config --file "$identity" --get user.name)" = fixture-user
+cp "$identity" "$HOME/expected-identity"
+
+for failure in profile signers; do
+    status=0
+    case "$failure" in
+    profile)
+        FIXTURE_PROFILE=failed "$github" || status=$?
+        test "$status" = 22
+        ;;
+    signers)
+        FIXTURE_SIGNERS=failed "$github" || status=$?
+        test "$status" = 23
+        ;;
+    esac
+    cmp "$HOME/expected-identity" "$identity"
+    cmp "$HOME/expected-signers" "$signers"
+done
 
 FIXTURE_SIGNERS=empty "$github"
 test -f "$HOME/.ssh/allowed_signers"

@@ -15,18 +15,19 @@ else
     profile=$(gh api user --jq "select(.type == \"User\") | ($filter)" 2>/dev/null) || profile=
 fi
 
-[ -n "$profile" ] || exit 0
+if [ -z "$profile" ]; then
+    echo "GitHub identity unavailable. Set GITHUB_USER or run mise run github after signing in."
+    exit 0
+fi
 
-newline='
-'
-login=${profile%%"$newline"*}
-case "$login" in
-'' | *[!abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-]*)
-    printf '%s\n' 'GitHub returned an invalid login' >&2
-    exit 1
-    ;;
-esac
+{
+    read -r login
+    keys=$(gh api --paginate "users/$login/ssh_signing_keys" --jq '.[].key' </dev/null)
 
-keys=$(gh api --paginate "users/$login/ssh_signing_keys" --jq ".[].key | \"$login \" + .")
-printf '%s\n' "${profile#*"$newline"}" >~/.config/git/user
-printf '%s%s' "$keys" "${keys:+$newline}" >~/.ssh/allowed_signers
+    cat >~/.config/git/user
+    printf '%s\n' "$keys" | awk -v login="$login" 'NF { print login, $0 }' >~/.ssh/allowed_signers
+} <<EOF
+$profile
+EOF
+
+echo "Git identity refreshed for $login"
