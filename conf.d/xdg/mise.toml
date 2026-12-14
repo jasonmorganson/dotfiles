@@ -1,8 +1,10 @@
 [tools]
-"github:jasonmorganson/xdg-shinobi" = "0.3.0"
+"github:jasonmorganson/xdg-shinobi" = "0.4.0"
 
-[task_config]
-includes = ["tasks"]
+[tasks."xdg:generate"]
+description = "Regenerate XDG environment defaults"
+dir = "{{ config_root }}"
+run = "xdg-shinobi --export-env --format mise --output ../xdg-generated/mise.toml"
 
 [tasks."xdg:audit"]
 description = "Audit the home directory using xdg-shinobi."

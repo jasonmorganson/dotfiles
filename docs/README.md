@@ -46,8 +46,9 @@ Bootstrap installs the pinned [xdg-shinobi fork](https://tangled.org/jason.morga
 from prebuilt GitHub releases. Run `mise run xdg:audit` to inspect your home.
 After a version bump, run `mise run xdg:generate` and review the diff in
 `conf.d/xdg-generated/mise.toml`. Mise loads this generated fragment directly.
-The generator validates the exported paths before replacing the file.
-The generator uses all 161 mappings without exclusions. npm looks for its
+The `xdg:generate` task calls xdg-shinobi directly from the XDG fragment.
+The Rust CLI validates the mappings and atomically replaces the file with
+`--output`. It exports all 161 mappings without exclusions. npm looks for its
 optional initialization script at `$XDG_CONFIG_HOME/npm/config/npm-init.js`.
 The generator sets Bash completion
 to `$XDG_CONFIG_HOME/bash-completion/bash_completion` and Python history to
