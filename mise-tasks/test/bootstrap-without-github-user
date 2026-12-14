@@ -3,7 +3,7 @@
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-github="$repo_root/tasks/github"
+github="$repo_root/conf.d/git/tasks/git/refresh-identity"
 fixture_home="$(mktemp -d)"
 trap 'rm -rf "$fixture_home"' EXIT
 

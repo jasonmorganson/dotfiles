@@ -1,5 +1,5 @@
 #!/bin/sh
-#MISE description="Refresh GitHub-derived Git identity and signing keys."
+#MISE description="Refresh Git identity and SSH signing keys from GitHub."
 set -eu
 
 filter='
@@ -16,7 +16,7 @@ else
 fi
 
 if [ -z "$profile" ]; then
-    echo "GitHub identity unavailable. Set GITHUB_USER or run mise run github after signing in."
+    echo "GitHub identity unavailable. Set GITHUB_USER or run mise run git:refresh-identity after signing in."
     exit 0
 fi
 

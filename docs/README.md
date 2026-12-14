@@ -27,20 +27,21 @@ This is a global mise configuration repository. `mise bootstrap --adopt` clones
 the repository root into `${XDG_CONFIG_HOME:-$HOME/.config}/mise`; with the
 default XDG configuration, that is `~/.config/mise`.
 
-`config.toml`, `conf.d/`, `mise-tasks/`, `tasks/`, `mise.lock`, and
+`config.toml`, `conf.d/`, `mise-tasks/`, `mise.lock`, and
 `miserc.toml` are therefore kept at this repository's root. `mise-tasks/` holds
-configuration-scoped tasks; `tasks/` holds tasks that mise exposes globally
-from any working directory. Application folders under `conf.d/` group tools,
+the test suite. Git tasks live in `conf.d/git/tasks/git/` and are available
+from any working directory after adoption. Application folders under `conf.d/` group tools,
 environment variables, aliases, and dotfile sources in one place. Relative
 sources resolve from the folder containing `mise.toml`. The numbered files
-hold shared tools, bootstrap hooks, environment defaults, and aliases.
+hold shared tools, environment defaults, and aliases.
 
 ## Portability boundary
 
 The adopted mise runtime—root configuration, `conf.d/`, `mise-tasks/`,
 and `mise.lock`—is portable and contains no repository-owner or
 personal-identity defaults. Its GitHub task derives Git identity and signing
-keys from the authenticated `gh` user when available.
+keys from the authenticated `gh` user when available. Run
+`mise run git:refresh-identity` after signing in to refresh both.
 
 The installer, hosted installation endpoint, and site documentation are
 distribution assets for this repository and intentionally retain the
@@ -66,7 +67,7 @@ additional includes in the corresponding arrays in `conf.d/git/mise.toml`.
 
 Bootstrap generates `~/.config/git/ignore` with gitnr using GitHub’s global
 `mise`, `macOS`, and `Linux` templates and Toptal’s `dotenv`, `direnv`, and
-`vim` templates. Run `mise run git-ignore` to refresh it. Add project-specific
+`vim` templates. Run `mise run git:generate-ignore` to refresh it. Add project-specific
 rules for files such as `.env.local`, credentials, dependency directories, and
 build outputs to each project’s `.gitignore`.
 

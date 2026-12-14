@@ -1,6 +1,0 @@
-[bootstrap.hooks.post-tools]
-description = "Install hk's Git hooks for every repository"
-run = "mise exec -- hk install --global --mise"
-
-[bootstrap.hooks.post-dotfiles]
-run = "mise run git-ignore && mise run github"

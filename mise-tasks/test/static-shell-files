@@ -3,7 +3,7 @@
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-github="$repo_root/tasks/github"
+github="$repo_root/conf.d/git/tasks/git/refresh-identity"
 
 for shell_file in \
     "$repo_root/conf.d/bash/rc" \
@@ -16,7 +16,7 @@ for shell_file in \
 done
 
 [ -x "$github" ] ||
-    { echo "GitHub refresh task must be present in the standard mise task directory" >&2; exit 1; }
+    { echo "GitHub refresh task must be present in the Git fragment task directory" >&2; exit 1; }
 
 for shell_kind in bash zsh; do
     shell_file="$repo_root/conf.d/$shell_kind/rc"
@@ -76,15 +76,15 @@ grep -Fq 'github.com ssh-ed25519' "$github_known_hosts" ||
     { echo "GitHub SSH host keys must include github.com" >&2; exit 1; }
 grep -Fq '[ssh.github.com]:443 ssh-ed25519' "$github_known_hosts" ||
     { echo "GitHub SSH host keys must include ssh.github.com on port 443" >&2; exit 1; }
-if grep -Fq '[bootstrap.hooks.pre-dotfiles]' "$repo_root/conf.d/20-bootstrap.toml"; then
+if grep -Fq '[bootstrap.hooks.pre-dotfiles]' "$repo_root/conf.d/git/mise.toml"; then
     echo "pre-dotfiles mkdir hook must be removed" >&2
     exit 1
 fi
-grep -Fq '[bootstrap.hooks.post-dotfiles]' "$repo_root/conf.d/20-bootstrap.toml" ||
+grep -Fq '[bootstrap.hooks.post-dotfiles]' "$repo_root/conf.d/git/mise.toml" ||
     { echo "GitHub refresh must run after dotfiles apply" >&2; exit 1; }
-grep -Fq 'run = "mise run git-ignore && mise run github"' "$repo_root/conf.d/20-bootstrap.toml" ||
+grep -Fq 'run = "mise run git:generate-ignore && mise run git:refresh-identity"' "$repo_root/conf.d/git/mise.toml" ||
     { echo "post-dotfiles hook must generate Git ignores before refreshing GitHub identity" >&2; exit 1; }
-if grep -Fq '[bootstrap.mise_shell_activate]' "$repo_root/conf.d/20-bootstrap.toml"; then
+if grep -Fq '[bootstrap.mise_shell_activate]' "$repo_root/conf.d/git/mise.toml"; then
     echo "shell activation must be explicitly ordered through dotfiles" >&2
     exit 1
 fi

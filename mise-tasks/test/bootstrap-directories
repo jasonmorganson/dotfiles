@@ -16,6 +16,11 @@ mkdir -p "$fixture_root/config/conf.d"
 for folder in "$repo_root"/conf.d/*/; do
     cp -R "${folder%/}" "$fixture_root/config/conf.d/"
 done
+# Exercise filesystem resources without running the Git setup commands.
+git_config="$fixture_root/config/conf.d/git/mise.toml"
+awk '/^\[/ { skip = /^\[bootstrap\.hooks\./ } !skip' "$git_config" > "$fixture_root/files.toml"
+mv "$fixture_root/files.toml" "$git_config"
+
 for pass in 1 2; do
     env -i \
         HOME="$fixture_root/home" \
@@ -29,7 +34,7 @@ done
 for folder in bash docker fish git nushell pitchfork readline ssh zsh; do
     for source in "$repo_root/conf.d/$folder/"*; do
         case "$source" in
-            */mise.toml) continue ;;
+            */mise.toml|*/git/tasks) continue ;;
             */fish/*) target=".config/fish/conf.d" ;;
             */ssh/config) target=".ssh" ;;
             *) target=".config/$folder" ;;

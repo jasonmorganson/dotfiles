@@ -166,3 +166,14 @@ HK_STASH = "none"
 [shell_alias]
 tig = "gitui"
 g = "git"
+
+[task_config]
+includes = ["tasks"]
+
+[bootstrap.hooks.post-tools]
+description = "Install global Git hooks with hk"
+run = "mise exec -- hk install --global --mise"
+
+[bootstrap.hooks.post-dotfiles]
+description = "Generate global Git ignores and refresh Git identity"
+run = "mise run git:generate-ignore && mise run git:refresh-identity"

@@ -87,4 +87,4 @@ test "$8" = "--file"
 test "$9" = "$HOME/.config/git/ignore"
 EOF
 chmod +x bin/gitnr
-PATH="$fixture/bin:$PATH" "$root/tasks/git-ignore"
+PATH="$fixture/bin:$PATH" "$root/conf.d/git/tasks/git/generate-ignore"
