@@ -106,15 +106,17 @@ _.path = [
     "{{ xdg_data_home }}/pnpm/bin",
     "{{ env.GOPATH }}/bin",
     "{{ env.CARGO_HOME }}/bin",
-    "/home/linuxbrew/.linuxbrew/bin",
-    "/home/linuxbrew/.linuxbrew/sbin",
-    "/opt/homebrew/bin",
-    "/opt/homebrew/sbin",
-    "/usr/local/bin",
-    "/usr/bin",
-    "/usr/sbin",
-    "/bin",
-    "/sbin"
+    { path = [
+        "/home/linuxbrew/.linuxbrew/bin",
+        "/home/linuxbrew/.linuxbrew/sbin",
+        "/opt/homebrew/bin",
+        "/opt/homebrew/sbin",
+        "/usr/local/bin",
+        "/usr/bin",
+        "/usr/sbin",
+        "/bin",
+        "/sbin"
+    ], position = "append" },
 ]
 
 
