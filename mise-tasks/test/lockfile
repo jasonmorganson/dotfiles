@@ -1,0 +1,17 @@
+#!/bin/sh
+#MISE description="Check the global tool lockfile for Apple Silicon and Linux x64."
+set -eu
+
+repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+    # Tool installation may have refreshed the working copy before tests start.
+    fixture="$(mktemp -d)"
+    trap 'rm -rf "$fixture"' EXIT
+    git -C "$repo_root" archive HEAD | tar -xf - -C "$fixture"
+    repo_root="$(cd -P "$fixture" && pwd)"
+    export MISE_TRUSTED_CONFIG_PATHS="$repo_root"
+fi
+
+export MISE_CONFIG_DIR="$repo_root"
+unset MISE_GLOBAL_CONFIG_FILE
+mise lock --global --check --platform macos-arm64,linux-x64
