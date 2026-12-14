@@ -1,5 +1,0 @@
-[gpg]
-    program=/.codespaces/bin/gh-gpgsign
-
-[gpg "ssh"]
-    allowedSignersFile = ~/.ssh/allowed_signers

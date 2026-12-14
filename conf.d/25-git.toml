@@ -1,0 +1,120 @@
+[bootstrap.settings.git]
+include.path = ["~/.local/share/mise/repos/gitalias/gitalias.txt"]
+includeIf."gitdir:~/".path = ["~/.config/git/local", "~/.config/git/user"]
+includeIf."gitdir:/workspace/".path = ["~/.config/git/codespaces"]
+gpg.ssh.allowedSignersFile = "~/.ssh/allowed_signers"
+
+[bootstrap.settings.git.absorb]
+maxStack = 100
+
+[bootstrap.settings.git.alias]
+unpushed = "log --branches --not --remotes --no-walk --decorate --oneline"
+update-main-ref = "!git fetch origin --prune && git update-ref refs/heads/main origin/main"
+
+[bootstrap.settings.git.branch]
+sort = "-committerdate"
+
+[bootstrap.settings.git.color.branch]
+current = "yellow reverse"
+local = "yellow"
+remote = "green"
+
+[bootstrap.settings.git.color.diff]
+old = "red bold"
+new = "green bold"
+meta = "yellow bold"
+frag = "magenta bold"
+commit = "green bold"
+whitespace = "red reverse"
+
+[bootstrap.settings.git.color.status]
+added = "yellow"
+changed = "green"
+untracked = "cyan"
+
+[bootstrap.settings.git.color.diff-highlight]
+oldNormal = "red bold"
+oldHighlight = "red bold 52"
+newNormal = "green bold"
+newHighlight = "green bold 22"
+
+[bootstrap.settings.git.column]
+ui = "auto"
+
+[bootstrap.settings.git.commit]
+verbose = true
+gpgSign = true
+
+[bootstrap.settings.git.core]
+pager = "delta --diff-so-fancy"
+
+[bootstrap.settings.git.delta]
+navigate = true
+
+[bootstrap.settings.git.diff]
+algorithm = "histogram"
+colorMoved = "default"
+colorMovedWS = "allow-indentation-change"
+mnemonicPrefix = true
+
+[bootstrap.settings.git.fetch]
+all = true
+prune = true
+pruneTags = true
+writeCommitGraph = true
+
+[bootstrap.settings.git.filter.lfs]
+clean = "git-lfs clean -- %f"
+smudge = "git-lfs smudge -- %f"
+process = "git-lfs filter-process"
+required = true
+
+[bootstrap.settings.git.help]
+autocorrect = "prompt"
+
+[bootstrap.settings.git.init]
+defaultBranch = "main"
+# Keep new repositories compatible with tools that expect SHA-1 and loose/packed refs
+# when Git 3 changes the defaults to SHA-256 and reftable.
+defaultObjectFormat = "sha1"
+defaultRefFormat = "files"
+
+[bootstrap.settings.git.interactive]
+diffFilter = "delta --diff-so-fancy --color-only"
+
+[bootstrap.settings.git.log]
+showSignature = true
+
+[bootstrap.settings.git.merge]
+conflictStyle = "zdiff3"
+
+[bootstrap.settings.git.pull]
+rebase = true
+
+[bootstrap.settings.git.push]
+autoSetupRemote = true
+followTags = true
+useForceIfIncludes = true
+
+[bootstrap.settings.git.rebase]
+autoStash = true
+autoSquash = true
+updateRefs = true
+missingCommitsCheck = "error"
+
+[bootstrap.settings.git.rerere]
+autoUpdate = true
+enabled = true
+
+[bootstrap.settings.git.safe]
+bareRepository = "explicit"
+
+[bootstrap.settings.git.sequence]
+editor = "interactive-rebase-tool"
+
+[bootstrap.settings.git.tag]
+gpgSign = true
+sort = "version:refname"
+
+[bootstrap.settings.git.transfer]
+credentialsInUrl = "warn"

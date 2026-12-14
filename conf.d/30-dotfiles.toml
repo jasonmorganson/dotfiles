@@ -17,9 +17,9 @@
 "~/.config/fish/conf.d/local.fish" = { source = "../home/.config/fish/conf.d/local.fish", mode = "copy" }
 "~/.config/fish/conf.d/preferences.fish" = { source = "../home/.config/fish/conf.d/preferences.fish", mode = "copy" }
 "~/.config/docker/config.json" = { source = "../home/.config/docker/config.json", mode = "copy" }
-"~/.config/git" = { source = "../home/.config/git", mode = "copy", exclude = ["ignore"] }
-"~/.config/git/gitalias" = { source = "~/.local/share/mise/repos/gitalias/gitalias.txt", mode = "copy" }
-"~/.config/git/ignore" = { source = "../home/.config/git/ignore", mode = "template" }
+"~/.config/git/local" = { source = "../home/.config/git/local", mode = "copy" }
+"~/.config/git/codespaces" = { source = "../home/.config/git/codespaces", mode = "copy" }
+"~/.config/git/ignore" = { source = "../home/.config/git/ignore", mode = "copy" }
 "~/.config/nushell/env.nu" = { source = "../home/.config/nushell/env.nu", mode = "copy" }
 "~/.config/nushell/config.nu" = { source = "../home/.config/nushell/config.nu", mode = "copy" }
 "~/.config/nushell/autoload/preferences.nu" = { source = "../home/.config/nushell/autoload/preferences.nu", mode = "copy" }
