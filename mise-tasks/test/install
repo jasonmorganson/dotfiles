@@ -5,7 +5,7 @@ set -eu
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
 installer="$repo_root/install.sh"
 config="$repo_root/config.toml"
-dotfiles_config="$repo_root/conf.d/30-dotfiles.toml"
+dotfiles_config="$repo_root/conf.d/git/mise.toml"
 
 grep -Fq 'curl https://mise.run | sh' "$installer" ||
     { echo "installer must use the standard mise installer" >&2; exit 1; }
@@ -24,8 +24,8 @@ if grep -Fq 'dotfiles.root' "$config"; then
     echo "global config must use mise's default dotfiles root" >&2
     exit 1
 fi
-grep -Fq 'source = "../home/.config/git/local"' "$dotfiles_config" ||
-    { echo "dotfile sources must be explicit and relative to the global configuration" >&2; exit 1; }
+grep -Fq 'source = "local"' "$dotfiles_config" ||
+    { echo "dotfile sources must be explicit and relative to the fragment" >&2; exit 1; }
 
 if grep -Eq 'sudo|MISE_INSTALL_PATH|/usr/local/bin/mise' "$installer"; then
     echo "installer must not require a privileged or custom mise installation" >&2

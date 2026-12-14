@@ -1,0 +1,2 @@
+[dotfiles]
+"~/.hushlogin" = { source = "hushlogin", mode = "copy" }

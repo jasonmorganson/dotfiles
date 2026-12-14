@@ -1,10 +1,3 @@
-[bootstrap.repos]
-"~/.local/share/mise/repos/gitalias" = { url = "https://github.com/GitAlias/gitalias.git", ref = "main" }
-"~/.config/nushell/scripts/nu_scripts" = { url = "https://github.com/nushell/nu_scripts.git" }
-
-[bootstrap.packages]
-"brew:git" = "latest"
-
 [bootstrap.hooks.post-tools]
 description = "Install hk's Git hooks for every repository"
 run = "mise exec -- hk install --global --mise"
@@ -13,13 +6,5 @@ run = "mise exec -- hk install --global --mise"
 run = "mise run git-ignore && mise run github"
 
 [bootstrap.directories]
-"~/.local/state/bash/sessions" = { mode = "0755" }
 "~/.local/state/python" = { mode = "0755" }
-"~/.config/bash" = { mode = "0755" }
-"~/.config/zsh" = { mode = "0755" }
-"~/.config/fish/conf.d" = { mode = "0755" }
-"~/.config/nushell" = { mode = "0755" }
 "~/.config/claude" = { mode = "0755" }
-"~/.config/docker" = { mode = "0755" }
-"~/.config/git" = { mode = "0755" }
-"~/.ssh" = { mode = "0700" }

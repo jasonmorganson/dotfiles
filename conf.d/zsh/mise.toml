@@ -1,0 +1,12 @@
+[bootstrap.directories]
+"~/.config/zsh" = { mode = "0755" }
+
+[dotfiles]
+"~/.config/zsh/rc" = { source = "rc", mode = "copy" }
+"~/.zprofile/activate" = { line = 'eval "$(mise activate zsh --shims)"', position = "prepend" }
+"~/.zshrc/activate" = { line = 'eval "$(mise activate zsh)"', position = "prepend" }
+"~/.zshrc/local" = { block = '''
+[[ -f "$HOME/.config/zsh/rc" ]] && . "$HOME/.config/zsh/rc"
+[[ -f "$HOME/.config/zsh/preferences.zsh" ]] && . "$HOME/.config/zsh/preferences.zsh"
+''' }
+"~/.config/zsh/preferences.zsh" = { source = "preferences.zsh", mode = "copy" }

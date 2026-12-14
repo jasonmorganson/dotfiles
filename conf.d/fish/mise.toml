@@ -1,0 +1,7 @@
+[bootstrap.directories]
+"~/.config/fish/conf.d" = { mode = "0755" }
+
+[dotfiles]
+"~/.config/fish/conf.d/00-mise.fish" = { source = "00-mise.fish", mode = "copy" }
+"~/.config/fish/conf.d/local.fish" = { source = "local.fish", mode = "copy" }
+"~/.config/fish/conf.d/preferences.fish" = { source = "preferences.fish", mode = "copy" }

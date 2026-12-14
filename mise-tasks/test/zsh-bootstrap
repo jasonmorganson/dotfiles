@@ -3,7 +3,7 @@
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-dotfiles="$repo_root/conf.d/30-dotfiles.toml"
+dotfiles="$repo_root/conf.d/zsh/mise.toml"
 github="$repo_root/tasks/github"
 bootstrap_config="$repo_root/conf.d/20-bootstrap.toml"
 environment_config="$repo_root/conf.d/40-env.toml"
@@ -22,7 +22,7 @@ if grep -Fq 'render_shell()' "$github" || grep -Fq '> "$HOME/.config/zsh/rc"' "$
     echo "GitHub refresh must not generate POSIX shell integration files" >&2
     exit 1
 fi
-grep -Fq '"brew:git" = "latest"' "$bootstrap_config" ||
+grep -Fq '"brew:git" = "latest"' "$repo_root/conf.d/git/mise.toml" ||
     { echo "mise must declaratively manage Git through its Homebrew integration" >&2; exit 1; }
 grep -Fxq 'run = "mise exec -- hk install --global --mise"' "$bootstrap_config" ||
     { echo "hk setup must use the documented mise command" >&2; exit 1; }
