@@ -8,3 +8,6 @@ dotfiles = "mise bootstrap --update --yes --force-dotfiles"
 "~/.zshrc/activate" = { line = 'eval "$(mise activate zsh)"', position = "prepend" }
 "~/.config/fish/conf.d/00-mise.fish" = { source = "00-mise.fish", mode = "copy" }
 "~/.config/nushell/env.nu" = { source = "env.nu", mode = "copy" }
+
+[settings.skills]
+auto_sync = true

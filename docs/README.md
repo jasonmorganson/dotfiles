@@ -99,7 +99,7 @@ dotfiles
 
 > `mise bootstrap --adopt jasonmorganson/dotfiles --update --yes --force-dotfiles`
 
-Bootstrap requires mise v2026.11.16 or newer. On macOS, it installs the Xcode
+Bootstrap requires mise v2026.12.7 or newer. On macOS, it installs the Xcode
 Command Line Tools before packages when they are missing; this may require sudo.
 Preview Git settings changes
 with `mise bootstrap settings apply git --dry-run`. Bootstrap replaces the full
@@ -152,3 +152,15 @@ The application fragments own the snippets in each shell's `integrations/`
 directory. Fish loads them from `local.fish` so they run once.
 Nushell regenerates the fnox and Worktrunk user autoload files and the
 Starship vendor autoload file. It does not load Pitchfork.
+
+## Agent skills
+
+Mise automatically links global skills during bootstrap and on tool upgrades.
+On a fresh machine the default directory is `~/.agents/skills`. Mise respects
+existing agent directories and leaves unmanaged skills alone.
+
+hk supplies hk-configure and hk-debug. fnox and pitchfork each supply their
+own skill. The Git fragment declares gh and worktrunk from their upstream
+repositories. Run `mise skills ls` to inspect versions. Use `mise skills upgrade`
+to refresh external revisions and review the commit and checksum changes in
+`mise.lock`. Automatic pruning is disabled.

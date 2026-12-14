@@ -61,6 +61,22 @@ env -i \
 
 test "$(git -C "$HOME/.config/mise" rev-parse HEAD)" = "$(git -C /tmp/source rev-parse HEAD)"
 test -f "$HOME/.config/mise/conf.d/xdg-generated/mise.toml"
+skills="$HOME/.agents/skills"
+for name in hk-configure hk-debug fnox pitchfork gh worktrunk; do
+    test -L "$skills/$name"
+    test -s "$skills/$name/SKILL.md"
+done
+for pair in hk-configure:hk hk-debug:hk fnox:fnox pitchfork:pitchfork; do
+    tool_dir=$("$HOME/.local/bin/mise" where "${pair#*:}")
+    case "$(readlink "$skills/${pair%:*}")" in
+        "$tool_dir"/*) ;;
+        *) echo "Unexpected skill target for $pair" >&2; exit 1 ;;
+    esac
+done
+mkdir "$skills/unmanaged"
+echo keep > "$skills/unmanaged/SKILL.md"
+"$HOME/.local/bin/mise" skills sync --global
+grep -qx keep "$skills/unmanaged/SKILL.md"
 "$HOME/.local/bin/mise" exec -- sh -ec '
     test "$DOCKER_CONFIG" = "$XDG_CONFIG_HOME/docker"
     test "$BASH_COMPLETION_USER_FILE" = "$HOME/.config/bash-completion/bash_completion"
