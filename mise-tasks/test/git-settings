@@ -75,13 +75,16 @@ test "$(git -C local config --get-all credential.https://github.com.helper)" = '
 test "$(git -C workspace config gpg.program)" = /.codespaces/bin/gh-gpgsign
 test "$(git -C workspace config credential.helper)" = /.codespaces/bin/gitcredential_github.sh
 
-git -C local config core.excludesFile "$root/home/.config/git/ignore"
-for file in .env .env.local .DS_Store .mise.local.toml mise/dev.local.toml key.pem; do
-    git -C local check-ignore -q "$file"
-done
-for file in .env.example build/app dist/app node_modules/pkg .next/cache __pycache__/mod.pyc; do
-    if git -C local check-ignore -q "$file"; then
-        echo "Unexpected global exclusion for $file" >&2
-        exit 1
-    fi
-done
+# Verify the CLI invocation offline. The fresh install checks the live templates.
+export HOME="$fixture/home"
+mkdir bin
+cat > bin/gitnr <<'EOF'
+#!/bin/sh
+set -eu
+test "$#" -eq 9
+test "$1 $2 $3 $4 $5 $6 $7" = "create ghg:mise ghg:macOS ghg:Linux tt:dotenv tt:direnv tt:vim"
+test "$8" = "--file"
+test "$9" = "$HOME/.config/git/ignore"
+EOF
+chmod +x bin/gitnr
+PATH="$fixture/bin:$PATH" "$root/tasks/git-ignore"

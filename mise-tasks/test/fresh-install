@@ -58,6 +58,19 @@ env -i \
 
 test "$(git -C "$HOME/.config/mise" rev-parse HEAD)" = "$(git -C /tmp/source rev-parse HEAD)"
 "$HOME/.local/bin/mise" exec -- sh -ec 'test -n "$LS_COLORS"; vivid --version'
+"$HOME/.local/bin/mise" exec -- gitnr --version
+git init -q "$HOME/ignore-test"
+for file in .env .DS_Store .mise.local.toml mise/dev.local.toml \
+    .envrc .direnv/cache .file.swp .file.swo file~ .fuse_hidden1 \
+    .localized __MACOSX/file "$(printf 'Icon\r')"; do
+    git -C "$HOME/ignore-test" check-ignore -q "$file"
+done
+for file in Icon .env.example nested/.env.example build/app dist/app node_modules/pkg .next/cache __pycache__/mod.pyc; do
+    if git -C "$HOME/ignore-test" check-ignore -q "$file"; then
+        echo "Unexpected global exclusion for $file" >&2
+        exit 1
+    fi
+done
 if [ "$CODEX_FIXTURE" = symlink ]; then
     test -L "$HOME/.codex"
     test "$(cat "$HOME/.codex/sentinel")" = 'preserve me'

@@ -62,8 +62,10 @@ with `mise bootstrap settings apply git --dry-run`. Bootstrap replaces the full
 `include.path` list and the conditional lists for `~/` and `/workspace/`. Keep
 additional includes in the corresponding arrays in `conf.d/25-git.toml`.
 
-The global Git ignore file covers machine metadata, editor backups, local mise
-overrides, environment files, and credentials. Add dependency directories and
+Bootstrap generates `~/.config/git/ignore` with gitnr using GitHub’s global
+`mise`, `macOS`, and `Linux` templates and Toptal’s `dotenv`, `direnv`, and
+`vim` templates. Run `mise run git-ignore` to refresh it. Add project-specific
+rules for files such as `.env.local`, credentials, dependency directories, and
 build outputs to each project’s `.gitignore`.
 
 Bootstrap requires Git 2.54 or newer and installs mise-managed hk globally

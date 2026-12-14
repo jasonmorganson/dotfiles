@@ -632,6 +632,46 @@ checksum = "sha256:5c8325ced8bacd8418d62706f669e96d9c3578a9237526e34d546900cbc04
 url = "https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-x86_64-windows.zip"
 url_api = "https://api.github.com/repos/helix-editor/helix/releases/assets/274144377"
 
+[[tools."github:reemus-dev/gitnr"]]
+version = "0.3.1"
+backend = "github:reemus-dev/gitnr"
+specifiers = ["latest"]
+
+[tools."github:reemus-dev/gitnr".options]
+asset_pattern = "gitnr-linux-arm64"
+
+[tools."github:reemus-dev/gitnr"."platforms.linux-arm64"]
+checksum = "sha256:688e0d4182e65a14c98a5c309037804e94c796f56a193774dd638d4b647f902e"
+checksum_source = "mise-versions"
+url = "https://github.com/reemus-dev/gitnr/releases/download/v0.3.1/gitnr-linux-arm64"
+url_api = "https://api.github.com/repos/reemus-dev/gitnr/releases/assets/534703287"
+
+[tools."github:reemus-dev/gitnr"."platforms.linux-arm64-musl"]
+checksum = "sha256:688e0d4182e65a14c98a5c309037804e94c796f56a193774dd638d4b647f902e"
+checksum_source = "mise-versions"
+url = "https://github.com/reemus-dev/gitnr/releases/download/v0.3.1/gitnr-linux-arm64"
+url_api = "https://api.github.com/repos/reemus-dev/gitnr/releases/assets/534703287"
+
+[[tools."github:reemus-dev/gitnr"]]
+version = "0.3.1"
+backend = "github:reemus-dev/gitnr"
+specifiers = ["latest"]
+
+[tools."github:reemus-dev/gitnr".options]
+asset_pattern = "gitnr-linux-amd64"
+
+[tools."github:reemus-dev/gitnr"."platforms.linux-x64"]
+checksum = "sha256:f4b7ca390171a439a4f2e8441895d6865b6d64f75a37bcd092a12f0c56029c1c"
+checksum_source = "mise-versions"
+url = "https://github.com/reemus-dev/gitnr/releases/download/v0.3.1/gitnr-linux-amd64"
+url_api = "https://api.github.com/repos/reemus-dev/gitnr/releases/assets/534703396"
+
+[tools."github:reemus-dev/gitnr"."platforms.linux-x64-musl"]
+checksum = "sha256:f4b7ca390171a439a4f2e8441895d6865b6d64f75a37bcd092a12f0c56029c1c"
+checksum_source = "mise-versions"
+url = "https://github.com/reemus-dev/gitnr/releases/download/v0.3.1/gitnr-linux-amd64"
+url_api = "https://api.github.com/repos/reemus-dev/gitnr/releases/assets/534703396"
+
 [[tools.hk]]
 version = "2.0.0"
 backend = "packslip:github.com/jdx/hk"
