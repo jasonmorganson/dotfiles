@@ -30,10 +30,13 @@ default XDG configuration, that is `~/.config/mise`.
 `config.toml`, `conf.d/`, `mise-tasks/`, `mise.lock`, and
 `miserc.toml` are therefore kept at this repository's root. `mise-tasks/` holds
 the test suite. Git tasks live in `conf.d/git/tasks/git/` and are available
-from any working directory after adoption. Application folders under `conf.d/` group tools,
-environment variables, aliases, and dotfile sources in one place. Relative
-sources resolve from the folder containing `mise.toml`. The numbered files
-hold shared tools, environment defaults, and aliases.
+from any working directory after adoption.
+
+Each folder under `conf.d/` groups related tools, aliases, environment
+variables, and dotfiles. For example, `grep/` pairs ripgrep with its `ag`
+alias, `mise/` defines the `dotfiles` command, and `shell/` sets terminal
+defaults. Relative sources resolve from the folder containing `mise.toml`.
+`conf.d/40-env.toml` holds shared environment defaults and PATH ordering.
 
 ## Portability boundary
 

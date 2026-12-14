@@ -7,7 +7,7 @@ dotfiles="$repo_root/conf.d/zsh/mise.toml"
 github="$repo_root/conf.d/git/tasks/git/refresh-identity"
 bootstrap_config="$repo_root/conf.d/git/mise.toml"
 environment_config="$repo_root/conf.d/40-env.toml"
-aliases_config="$repo_root/conf.d/50-aliases.toml"
+aliases_config="$repo_root/conf.d/mise/mise.toml"
 mise_config="$repo_root/config.toml"
 
 grep -Fq '"~/.zshrc/local"' "$dotfiles" ||
@@ -38,7 +38,7 @@ grep -Fq 'min_version = "2026.11.15"' "$mise_config" ||
     { echo "mise config must require the declarative bootstrap release" >&2; exit 1; }
 grep -Fq 'dotfiles = "mise bootstrap --update --yes --force-dotfiles"' "$aliases_config" ||
     { echo "dotfiles alias must update repositories and reapply the machine configuration" >&2; exit 1; }
-if grep -Eq '^bootstrap[[:space:]]*=' "$aliases_config"; then
+if grep -Eq '^bootstrap[[:space:]]*=' "$repo_root"/conf.d/*/mise.toml; then
     echo "bootstrap compatibility alias must be removed" >&2
     exit 1
 fi
@@ -55,7 +55,7 @@ if grep -Eq 'launchctl|mise env' "$github"; then
     exit 1
 fi
 
-if grep -Fq 'node = "node --experimental-transform-types"' "$aliases_config"; then
+if grep -Fq 'node = "node --experimental-transform-types"' "$repo_root"/conf.d/*/mise.toml; then
     echo "node must not be wrapped by a shell alias" >&2
     exit 1
 fi

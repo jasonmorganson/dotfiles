@@ -1,2 +1,7 @@
+[env]
+TERM = "xterm-256color"
+TERMINFO = "{{ xdg_data_home }}/terminfo"
+TERMINFO_DIRS = "{{ xdg_data_home }}/terminfo:/usr/share/terminfo"
+
 [dotfiles]
 "~/.hushlogin" = { source = "hushlogin", mode = "copy" }

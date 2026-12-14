@@ -1,4 +1,5 @@
 [tools]
-fzf = "latest"
-starship = "latest"
 "aqua:BurntSushi/ripgrep" = "latest"
+
+[shell_alias]
+ag = "rg"
