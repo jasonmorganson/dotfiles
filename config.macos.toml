@@ -2,6 +2,9 @@
 # Privilege elevation must work even when mise saved a PATH without system binaries.
 elevate_with = "/usr/bin/sudo"
 
+[bootstrap.macos]
+command_line_tools = true
+
 [bootstrap.files."/usr/local/bin/mise"]
 content = """
 #!/bin/sh

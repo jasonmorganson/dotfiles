@@ -57,7 +57,9 @@ dotfiles
 
 > `mise bootstrap --adopt jasonmorganson/dotfiles --update --yes --force-dotfiles`
 
-Bootstrap requires mise v2026.11.15 or newer for Git settings. Preview changes
+Bootstrap requires mise v2026.11.16 or newer. On macOS, it installs the Xcode
+Command Line Tools before packages when they are missing; this may require sudo.
+Preview Git settings changes
 with `mise bootstrap settings apply git --dry-run`. Bootstrap replaces the full
 `include.path` list and the conditional lists for `~/` and `/workspace/`. Keep
 additional includes in the corresponding arrays in `conf.d/25-git.toml`.
