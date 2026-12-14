@@ -18,9 +18,19 @@ jobs:
     - name: Allow unattended login shell changes on Linux
       if: runner.os == 'Linux'
       run: sudo sed -i '1i auth sufficient pam_permit.so' /etc/pam.d/chsh
+    - name: Prepare login shell on macOS
+      if: runner.os == 'macOS'
+      run: |
+        brew list --versions fish || brew install fish
+        fish_path="$(brew --prefix)/bin/fish"
+        grep -Fxq "$fish_path" /etc/shells || echo "$fish_path" | sudo tee -a /etc/shells
+        sudo chsh -s "$fish_path" "$(id -un)"
     - name: Run install script
       run: ./install.sh
     - name: Verify login shell on Linux
       if: runner.os == 'Linux'
       run: |
         test "$(getent passwd "$(id -un)" | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
+    - name: Verify login shell on macOS
+      if: runner.os == 'macOS'
+      run: test "$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')" = "$(brew --prefix)/bin/fish"
