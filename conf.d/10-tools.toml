@@ -1,5 +1,4 @@
 [tools]
 fzf = "latest"
 starship = "latest"
-cargo-binstall = "latest"
 "aqua:BurntSushi/ripgrep" = "latest"
