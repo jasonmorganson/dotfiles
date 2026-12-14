@@ -22,4 +22,5 @@ jobs:
       run: ./install.sh
     - name: Verify login shell on Linux
       if: runner.os == 'Linux'
-      run: test "$(getent passwd "$(id -un)" | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
+      run: |
+        test "$(getent passwd "$(id -un)" | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
