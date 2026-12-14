@@ -24,7 +24,7 @@ check_env() {
         "$@" "$(command -v mise)" exec -- sh -ec '
         test "$TERM" = "$1"
         test -z "${HK+x}${HK_PKL_BACKEND+x}${HK_STASH+x}"
-        test -z "${HISTFILE+x}${RYE_HOME+x}${PYLINTHOME+x}${NPM_CONFIG_INIT_MODULE+x}"
+        test -z "${HISTFILE+x}${RYE_HOME+x}${PYLINTHOME+x}"
         test "$BASH_COMPLETION_USER_FILE" = "$PWD/config/bash-completion/bash_completion"
         test "$PYTHON_HISTORY" = "$PWD/state/python_history"
         test "$TERMINFO" = "$PWD/data/terminfo"
@@ -48,6 +48,7 @@ check_env() {
         test "${ZDOTDIR-unset}" = "${PROFILE-unset}"
         test "$NODE_REPL_HISTORY" = "$PWD/state/node_repl_history"
         test "$NPM_CONFIG_USERCONFIG" = "$PWD/config/npm/npmrc"
+        test "$NPM_CONFIG_INIT_MODULE" = "$PWD/config/npm/config/npm-init.js"
         test "$NPM_CONFIG_CACHE" = "$PWD/cache/npm"
         test "${NPM_CONFIG_LOGS_DIR-unset}" = "${PROFILE-unset}"
         test "${PIP_CACHE_DIR-unset}" = "${PROFILE-unset}"

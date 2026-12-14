@@ -6,15 +6,14 @@ output="$MISE_TASK_DIR/../../../xdg-generated/mise.toml"
 tmp=$(mktemp "$output.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 
-xdg-shinobi --export-env --format mise \
-    --exclude NPM_CONFIG_INIT_MODULE > "$tmp"
+xdg-shinobi --export-env --format mise > "$tmp"
 
 # Accept only the pinned exporter's sorted, literal XDG path assignments.
 LC_ALL=C awk '
     NR == 1 { if ($0 != "[env]") exit 1; next }
     !/^[A-Za-z_][A-Za-z0-9_]* = "[{][{] xdg_(cache|config|data|state)_home [}][}]\/[A-Za-z0-9_.+\/-]+"$/ { exit 1 }
     /\/\.\.(\/|")/ || $1 <= previous { exit 1 }
-    $1 ~ /^(HOME|PATH|SHELL|BASH_ENV|ENV|HISTFILE|ZDOTDIR|CODEX_HOME|CLAUDE_CONFIG_DIR|GNUPGHOME|NPM_CONFIG_INIT_MODULE)$/ { exit 1 }
+    $1 ~ /^(HOME|PATH|SHELL|BASH_ENV|ENV|HISTFILE|ZDOTDIR|CODEX_HOME|CLAUDE_CONFIG_DIR|GNUPGHOME)$/ { exit 1 }
     $1 ~ /^(XDG_|LD_|DYLD_)/ { exit 1 }
     { previous = $1 }
     END { if (NR < 2) exit 1 }

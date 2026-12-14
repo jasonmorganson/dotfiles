@@ -30,7 +30,7 @@ FOO = "{{ xdg_cache_home }}/../foo"'
 reject '[env]
 FOO = "{{ xdg_cache_home }}/foo"
 FOO = "{{ xdg_data_home }}/foo"'
-for key in HOME PATH CODEX_HOME CLAUDE_CONFIG_DIR GNUPGHOME HISTFILE ZDOTDIR XDG_CONFIG_HOME NPM_CONFIG_INIT_MODULE; do
+for key in HOME PATH CODEX_HOME CLAUDE_CONFIG_DIR GNUPGHOME HISTFILE ZDOTDIR XDG_CONFIG_HOME; do
     reject "[env]
 $key = \"{{ xdg_config_home }}/foo\""
 done
