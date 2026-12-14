@@ -510,41 +510,6 @@ checksum = "sha256:9335ff5913d39f68bf276a6715a97bf6068c29db7ca774432340522241878
 url = "https://github.com/max-sixty/worktrunk/releases/download/v0.77.0/worktrunk-x86_64-pc-windows-msvc.zip"
 url_api = "https://api.github.com/repos/max-sixty/worktrunk/releases/assets/551416770"
 
-[[tools."github:openai/symphony"]]
-version = "0.0.2"
-backend = "github:openai/symphony"
-specifiers = ["latest"]
-
-[tools."github:openai/symphony"."platforms.linux-arm64"]
-checksum = "sha256:7ea41ccba6da73281950dd9dcb1daf888e9d47acbdf2825997ebc701967fee17"
-url = "https://github.com/openai/symphony/releases/download/v0.0.2/symphony-v0.0.2-linux_arm64"
-url_api = "https://api.github.com/repos/openai/symphony/releases/assets/488523456"
-
-[tools."github:openai/symphony"."platforms.linux-arm64-musl"]
-checksum = "sha256:7ea41ccba6da73281950dd9dcb1daf888e9d47acbdf2825997ebc701967fee17"
-url = "https://github.com/openai/symphony/releases/download/v0.0.2/symphony-v0.0.2-linux_arm64"
-url_api = "https://api.github.com/repos/openai/symphony/releases/assets/488523456"
-
-[tools."github:openai/symphony"."platforms.linux-x64"]
-checksum = "sha256:bace377e92b7c244a29da15a88f517c7722ca69e249068395f77ce6912ef39eb"
-url = "https://github.com/openai/symphony/releases/download/v0.0.2/symphony-v0.0.2-linux_x86_64"
-url_api = "https://api.github.com/repos/openai/symphony/releases/assets/488523457"
-
-[tools."github:openai/symphony"."platforms.linux-x64-musl"]
-checksum = "sha256:bace377e92b7c244a29da15a88f517c7722ca69e249068395f77ce6912ef39eb"
-url = "https://github.com/openai/symphony/releases/download/v0.0.2/symphony-v0.0.2-linux_x86_64"
-url_api = "https://api.github.com/repos/openai/symphony/releases/assets/488523457"
-
-[tools."github:openai/symphony"."platforms.macos-arm64"]
-checksum = "sha256:902fb351aa2a4305887a1d8d10d47977100fe1398676e8d50e5baa3eb20db52c"
-url = "https://github.com/openai/symphony/releases/download/v0.0.2/symphony-v0.0.2-macos_arm64"
-url_api = "https://api.github.com/repos/openai/symphony/releases/assets/488523460"
-
-[tools."github:openai/symphony"."platforms.macos-x64"]
-checksum = "sha256:494e34329c04b39563a46bc01295580829e55298d2a0b945d812a20d13917c9f"
-url = "https://github.com/openai/symphony/releases/download/v0.0.2/symphony-v0.0.2-macos_x86_64"
-url_api = "https://api.github.com/repos/openai/symphony/releases/assets/488523470"
-
 [[tools.gitui]]
 version = "0.28.1"
 backend = "aqua:gitui-org/gitui"
@@ -591,46 +556,6 @@ checksum = "sha256:fab116ccdf9ae4e17378db912d76cc26e60aefd2226f44e665120dea16686
 checksum_source = "mise-versions"
 url = "https://github.com/gitui-org/gitui/releases/download/v0.28.1/gitui-win.tar.gz"
 url_api = "https://api.github.com/repos/gitui-org/gitui/releases/assets/380810989"
-
-[[tools.helix]]
-version = "25.07.1"
-backend = "aqua:helix-editor/helix"
-specifiers = ["latest"]
-
-[tools.helix."platforms.linux-arm64"]
-checksum = "sha256:ce23fa8d395e633e3e54c052012f11965d91d8d5c2bfa659685f50430b4f8175"
-url = "https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-aarch64-linux.tar.xz"
-url_api = "https://api.github.com/repos/helix-editor/helix/releases/assets/274144408"
-
-[tools.helix."platforms.linux-arm64-musl"]
-checksum = "sha256:ce23fa8d395e633e3e54c052012f11965d91d8d5c2bfa659685f50430b4f8175"
-url = "https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-aarch64-linux.tar.xz"
-url_api = "https://api.github.com/repos/helix-editor/helix/releases/assets/274144408"
-
-[tools.helix."platforms.linux-x64"]
-checksum = "sha256:3f08e63ecd388fff657ad39722f88bb03dcf326f1f2da2700d99e1dc40ab2e8b"
-url = "https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-x86_64-linux.tar.xz"
-url_api = "https://api.github.com/repos/helix-editor/helix/releases/assets/274144380"
-
-[tools.helix."platforms.linux-x64-musl"]
-checksum = "sha256:3f08e63ecd388fff657ad39722f88bb03dcf326f1f2da2700d99e1dc40ab2e8b"
-url = "https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-x86_64-linux.tar.xz"
-url_api = "https://api.github.com/repos/helix-editor/helix/releases/assets/274144380"
-
-[tools.helix."platforms.macos-arm64"]
-checksum = "sha256:00b1651b4fdbbe0a2ae981c8e76b858bd26a7c33f5b3583f3b6bb9137d54f1ff"
-url = "https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-aarch64-macos.tar.xz"
-url_api = "https://api.github.com/repos/helix-editor/helix/releases/assets/274144403"
-
-[tools.helix."platforms.macos-x64"]
-checksum = "sha256:84dc32d617d28d32f4aa21e3aafac47bd715d1154aeb977697d4d60b887b7103"
-url = "https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-x86_64-macos.tar.xz"
-url_api = "https://api.github.com/repos/helix-editor/helix/releases/assets/274144378"
-
-[tools.helix."platforms.windows-x64"]
-checksum = "sha256:5c8325ced8bacd8418d62706f669e96d9c3578a9237526e34d546900cbc049b6"
-url = "https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-x86_64-windows.zip"
-url_api = "https://api.github.com/repos/helix-editor/helix/releases/assets/274144377"
 
 [[tools."github:reemus-dev/gitnr"]]
 version = "0.3.1"

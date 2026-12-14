@@ -1,7 +1,5 @@
 [tools]
 fzf = "latest"
-helix = "latest"
 starship = "latest"
 cargo-binstall = "latest"
 "aqua:BurntSushi/ripgrep" = "latest"
-"github:openai/symphony" = { version = "latest", bin = "symphony" }
