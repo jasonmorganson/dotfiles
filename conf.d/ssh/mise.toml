@@ -5,5 +5,4 @@
 "~/.config/ssh/github.conf" = { source = "github.conf", mode = "copy" }
 "~/.config/ssh/known_hosts" = { source = "known_hosts", mode = "copy" }
 "~/.config/ssh/mac.conf" = { source = "mac.conf", mode = "copy" }
-"~/.config/ssh/term.conf" = { source = "term.conf", mode = "copy" }
 "~/.ssh/config" = { source = "config", mode = "copy" }

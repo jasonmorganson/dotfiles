@@ -1,8 +1,6 @@
 [env]
 MPLCONFIGDIR = "{{ xdg_config_home }}/matplotlib"
-PIP_CACHE_DIR = "{{ xdg_cache_home }}/pip"
 PYTHONPYCACHEPREFIX = "{{ xdg_cache_home }}/python/pycache"
-PYTHONUSERBASE = "{{ xdg_data_home }}/python"
 
 [shell_alias]
 py = "python"

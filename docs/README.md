@@ -60,6 +60,17 @@ stores keys in `$XDG_DATA_HOME/gnupg`, set `GNUPGHOME` locally before
 updating to keep using that keyring. With no override, GnuPG normally
 uses `~/.gnupg`. The generated `TERMINFO` still points to the user database.
 
+Mise defaults `KUBECONFIG` to `$XDG_CONFIG_HOME/kube/config` and respects
+an existing file path or colon-separated list. npm keeps logs under its
+cache by default. pip and Python choose their own cache and user install
+locations. Existing files stay in place.
+
+SSH uses the terminal type supplied by the client for interactive sessions.
+After updating an existing installation, check `~/.config/ssh/term.conf`.
+If it contains only the old `Host *` rule setting `SetEnv TERM=xterm-256color`,
+rename it to `term.conf.bak` outside the `*.conf` include pattern. Preserve
+any local edits and review host-specific overrides separately.
+
 ## Portability boundary
 
 The adopted mise runtime—root configuration, `conf.d/`, `mise-tasks/`,

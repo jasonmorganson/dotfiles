@@ -1,5 +1,5 @@
 [env]
-KUBECONFIG = "{{ xdg_config_home }}/kube/config"
+KUBECONFIG = { default = "{{ xdg_config_home }}/kube/config" }
 
 [shell_alias]
 k = "kubectl"

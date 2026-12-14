@@ -1,3 +1,2 @@
 [env]
 NPM_CONFIG_PREFIX = "{{ xdg_data_home }}/npm"
-NPM_CONFIG_LOGS_DIR = "{{ xdg_state_home }}/npm/logs"

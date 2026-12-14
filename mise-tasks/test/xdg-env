@@ -49,7 +49,10 @@ check_env() {
         test "$NODE_REPL_HISTORY" = "$PWD/state/node_repl_history"
         test "$NPM_CONFIG_USERCONFIG" = "$PWD/config/npm/npmrc"
         test "$NPM_CONFIG_CACHE" = "$PWD/cache/npm"
-        test "$NPM_CONFIG_LOGS_DIR" = "$PWD/state/npm/logs"
+        test "${NPM_CONFIG_LOGS_DIR-unset}" = "${PROFILE-unset}"
+        test "${PIP_CACHE_DIR-unset}" = "${PROFILE-unset}"
+        test "${PYTHONUSERBASE-unset}" = "${PROFILE-unset}"
+        test "$KUBECONFIG" = "${EXPECTED_KUBE:-$PWD/config/kube/config}"
         test "$NPM_CONFIG_PREFIX" = "$PWD/data/npm"
         test "$(command -v fixture-shared)" = "$NPM_CONFIG_PREFIX/bin/fixture-shared"
         test "$(command -v fixture-go)" = "$GOPATH/bin/fixture-go"
@@ -57,7 +60,9 @@ check_env() {
         ' sh "$terminal"
 }
 check_env dumb
-check_env tmux-256color
+check_env tmux-256color KUBECONFIG=/custom/kube EXPECTED_KUBE=/custom/kube
 check_env xterm-256color PROFILE=/custom CODEX_HOME=/custom CLAUDE_CONFIG_DIR=/custom \
+    NPM_CONFIG_LOGS_DIR=/custom PIP_CACHE_DIR=/custom PYTHONUSERBASE=/custom \
+    KUBECONFIG=/first:/second EXPECTED_KUBE=/first:/second \
     ZDOTDIR=/custom GNUPGHOME=/custom TERMINFO_DIRS=/custom
 echo "XDG defaults fixture passed"
