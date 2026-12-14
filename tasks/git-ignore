@@ -1,0 +1,4 @@
+#!/bin/sh
+#MISE description="Generate global Git ignore."
+gitnr create ghg:mise ghg:macOS ghg:Linux tt:dotenv tt:direnv tt:vim \
+  --file "$HOME/.config/git/ignore"

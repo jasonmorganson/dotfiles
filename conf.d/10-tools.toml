@@ -19,6 +19,15 @@ delta = "latest"
 "github:max-sixty/worktrunk" = "latest"
 "github:openai/symphony" = { version = "latest", bin = "symphony" }
 
+# Aqua omits Linux ARM64 for gitnr.
+[tools."github:reemus-dev/gitnr"]
+version = "latest"
+bin = "gitnr"
+os = ["linux"]
+[tools."github:reemus-dev/gitnr".platforms]
+linux-x64 = { asset_pattern = "gitnr-linux-amd64" }
+linux-arm64 = { asset_pattern = "gitnr-linux-arm64" }
+
 [tools."github:MitMaro/git-interactive-rebase-tool"]
 version = "latest"
 [tools."github:MitMaro/git-interactive-rebase-tool".platforms]

@@ -10,7 +10,7 @@ description = "Install hk's Git hooks for every repository"
 run = "mise exec -- hk install --global --mise"
 
 [bootstrap.hooks.post-dotfiles]
-run = "mise run github"
+run = "mise run git-ignore && mise run github"
 
 [bootstrap.directories]
 "~/.local/state/bash/sessions" = { mode = "0755" }
