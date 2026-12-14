@@ -27,6 +27,9 @@ for codex_fixture in absent symlink; do
         --env INSTALLER_URL="$installer_url" \
         mcr.microsoft.com/devcontainers/base:ubuntu-24.04 /bin/bash -se <<'CONTAINER'
 set -o pipefail
+# This disposable container has no interactive password; permit chsh so the
+# unattended install can exercise the real login-shell bootstrap step.
+sudo sed -i '1i auth sufficient pam_permit.so' /etc/pam.d/chsh
 mkdir /tmp/source
 tar -xf /fixture.tar -C /tmp/source
 git -C /tmp/source init --quiet
@@ -57,6 +60,7 @@ env -i \
     /bin/bash -o pipefail -c 'curl -fsSL "$INSTALLER_URL" | sh' </dev/null
 
 test "$(git -C "$HOME/.config/mise" rev-parse HEAD)" = "$(git -C /tmp/source rev-parse HEAD)"
+test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
 "$HOME/.local/bin/mise" exec -- sh -ec 'test -n "$LS_COLORS"; vivid --version'
 "$HOME/.local/bin/mise" exec -- gitnr --version
 git init -q "$HOME/ignore-test"
