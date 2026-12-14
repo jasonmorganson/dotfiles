@@ -3,10 +3,8 @@
 
 [env]
 MPLCONFIGDIR = "{{ xdg_config_home }}/matplotlib"
-PEX_ROOT = "{{ xdg_cache_home }}/pex"
 PIP_CACHE_DIR = "{{ xdg_cache_home }}/pip"
 PYLINTHOME = "{{ xdg_cache_home }}/pylint"
-PYTHON_EGG_CACHE = "{{ xdg_cache_home }}/python-eggs"
 PYTHON_HISTORY = "{{ xdg_state_home }}/python/history"
 PYTHONPYCACHEPREFIX = "{{ xdg_cache_home }}/python/pycache"
 PYTHONUSERBASE = "{{ xdg_data_home }}/python"

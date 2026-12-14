@@ -6,7 +6,7 @@ repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
 dotfiles="$repo_root/conf.d/zsh/mise.toml"
 github="$repo_root/conf.d/git/tasks/git/refresh-identity"
 bootstrap_config="$repo_root/conf.d/git/mise.toml"
-environment_config="$repo_root/conf.d/40-env.toml"
+path_config="$repo_root/conf.d/path/mise.toml"
 aliases_config="$repo_root/conf.d/mise/mise.toml"
 mise_config="$repo_root/config.toml"
 
@@ -60,13 +60,13 @@ if grep -Fq 'node = "node --experimental-transform-types"' "$repo_root"/conf.d/*
     exit 1
 fi
 
-grep -Fq '"{{ xdg_data_home }}/npm/bin"' "$environment_config" ||
+grep -Fq '"{{ xdg_data_home }}/npm/bin"' "$path_config" ||
     { echo "mise PATH must include npm's configured global bin directory" >&2; exit 1; }
 
-grep -Fq '"{{ xdg_data_home }}/pnpm/bin"' "$environment_config" ||
+grep -Fq '"{{ xdg_data_home }}/pnpm/bin"' "$path_config" ||
     { echo "mise PATH must include pnpm's global bin directory" >&2; exit 1; }
 
-grep -Fq '"/home/linuxbrew/.linuxbrew/bin"' "$environment_config" ||
+grep -Fq '"/home/linuxbrew/.linuxbrew/bin"' "$path_config" ||
     { echo "mise PATH must include the canonical Linuxbrew prefix" >&2; exit 1; }
 
 echo "zsh bootstrap ordering fixtures passed"

@@ -7,6 +7,3 @@
 
 [tools]
 "github:bradschwartz/docker-credential-ghcr-login" = "latest"
-
-[env]
-DOCKER_CONFIG = "{{ xdg_config_home }}/docker"

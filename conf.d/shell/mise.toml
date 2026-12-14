@@ -1,5 +1,4 @@
 [env]
-TERMINFO = "{{ xdg_data_home }}/terminfo"
 TERMINFO_DIRS = "{{ xdg_data_home }}/terminfo:/usr/share/terminfo"
 
 [bootstrap.packages]

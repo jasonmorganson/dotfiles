@@ -27,6 +27,11 @@ check_env() {
         test "$TERMINFO" = "$PWD/data/terminfo"
         test "$TERMINFO_DIRS" = "$TERMINFO:/usr/share/terminfo"
         test "$HOME" = "$PWD/home"
+        test "$XDG_BIN_HOME" = "$HOME/.local/bin"
+        case ":$PATH:" in
+            *":$XDG_BIN_HOME:$NPM_CONFIG_PREFIX/bin:"*) ;;
+            *) echo "Expected the local bin directory before npm" >&2; exit 1 ;;
+        esac
         test "${CODEX_HOME-unset}" = "${PROFILE-unset}"
         test "${CLAUDE_CONFIG_DIR-unset}" = "${PROFILE-unset}"
         test "${ZDOTDIR-unset}" = "${PROFILE-unset}"

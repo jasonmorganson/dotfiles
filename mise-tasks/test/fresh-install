@@ -60,6 +60,10 @@ env -i \
     /bin/bash -o pipefail -c 'curl -fsSL "$INSTALLER_URL" | sh' </dev/null
 
 test "$(git -C "$HOME/.config/mise" rev-parse HEAD)" = "$(git -C /tmp/source rev-parse HEAD)"
+test "$(readlink "$HOME/.config/mise/conf.d/xdg-generated.toml")" = xdg/generated.toml
+"$HOME/.local/bin/mise" exec -- sh -ec 'test "$DOCKER_CONFIG" = "$XDG_CONFIG_HOME/docker"'
+"$HOME/.local/bin/mise" run xdg:generate
+cmp /tmp/source/conf.d/xdg/generated.toml "$HOME/.config/mise/conf.d/xdg/generated.toml"
 test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
 "$HOME/.local/bin/mise" exec -- sh -ec 'test -n "$LS_COLORS"; vivid --version'
 "$HOME/.local/bin/mise" exec -- gitnr --version

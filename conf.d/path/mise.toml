@@ -1,15 +1,8 @@
 [env]
-# XDG
-XDG_CACHE_HOME = "{{ xdg_cache_home }}"
-XDG_CONFIG_HOME = "{{ xdg_config_home }}"
-XDG_BIN_HOME = "{{ env.HOME }}/.local/bin"
-XDG_DATA_HOME = "{{ xdg_data_home }}"
-XDG_STATE_HOME = "{{ xdg_state_home }}"
-
 _.path = [
     "~/.orbstack/bin",
     "/Applications/Postgres.app/Contents/Versions/18/bin",
-    "{{ env.XDG_BIN_HOME }}",
+    "~/.local/bin",
     "{{ xdg_data_home }}/npm/bin",
     "{{ xdg_data_home }}/pnpm/bin",
     "{{ xdg_data_home }}/go/bin",
