@@ -76,8 +76,6 @@ grep -Fq 'github.com ssh-ed25519' "$github_known_hosts" ||
     { echo "GitHub SSH host keys must include github.com" >&2; exit 1; }
 grep -Fq '[ssh.github.com]:443 ssh-ed25519' "$github_known_hosts" ||
     { echo "GitHub SSH host keys must include ssh.github.com on port 443" >&2; exit 1; }
-grep -Fq '[bootstrap.directories]' "$repo_root/conf.d/20-bootstrap.toml" ||
-    { echo "bootstrap directories must be declarative" >&2; exit 1; }
 if grep -Fq '[bootstrap.hooks.pre-dotfiles]' "$repo_root/conf.d/20-bootstrap.toml"; then
     echo "pre-dotfiles mkdir hook must be removed" >&2
     exit 1

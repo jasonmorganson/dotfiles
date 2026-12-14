@@ -30,8 +30,10 @@ default XDG configuration, that is `~/.config/mise`.
 `config.toml`, `conf.d/`, `mise-tasks/`, `tasks/`, `mise.lock`, and
 `miserc.toml` are therefore kept at this repository's root. `mise-tasks/` holds
 configuration-scoped tasks; `tasks/` holds tasks that mise exposes globally
-from any working directory. Each application folder under `conf.d/` keeps its
-`mise.toml` alongside its dotfile sources. Relative sources resolve inside that folder.
+from any working directory. Application folders under `conf.d/` group tools,
+environment variables, aliases, and dotfile sources in one place. Relative
+sources resolve from the folder containing `mise.toml`. The numbered files
+hold shared tools, bootstrap hooks, environment defaults, and aliases.
 
 ## Portability boundary
 

@@ -5,7 +5,6 @@ dotfiles = "mise bootstrap --update --yes --force-dotfiles"
 
 # Habits
 ag = "rg"
-tig = "gitui"
 vi = "hx"
 
 # ls
@@ -14,18 +13,3 @@ ls = "eza"
 la = "eza --all"
 ll = "eza --long"
 lt = "eza --tree"
-
-# git
-g = "git"
-
-# Pulumi
-p = "pulumi"
-
-# Python
-py = "python"
-pip = "python -m pip"
-
-# Kube
-k = "kubectl"
-kns = "kubens"
-kctx = "kubectx"

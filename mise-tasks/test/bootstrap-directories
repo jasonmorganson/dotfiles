@@ -10,7 +10,6 @@ trap 'rm -rf "$fixture_root"' EXIT
 mkdir -p "$fixture_root/home/.config/codex" "$fixture_root/config"
 ln -s .config/codex "$fixture_root/home/.codex"
 printf 'preserve me\n' > "$fixture_root/home/.codex/sentinel"
-sed -n '/^\[bootstrap.directories\]/,$p' "$repo_root/conf.d/20-bootstrap.toml" > "$fixture_root/config/config.toml"
 
 cd "$fixture_root"
 mkdir -p "$fixture_root/config/conf.d"
@@ -40,6 +39,7 @@ for folder in bash docker fish git nushell pitchfork readline ssh zsh; do
 done
 cmp "$repo_root/conf.d/shell/hushlogin" "$fixture_root/home/.hushlogin"
 
+test -d "$fixture_root/home/.local/state/python"
 test -L "$fixture_root/home/.codex"
 test "$(cat "$fixture_root/home/.codex/sentinel")" = "preserve me"
 echo "Directory bootstrap preserves the Codex symlink"

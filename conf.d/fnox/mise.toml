@@ -1,0 +1,6 @@
+[tools]
+fnox = "latest"
+
+[env]
+FNOX_SHELL_OUTPUT = "none"
+FNOX_AGE_KEY_FILE = "~/.ssh/id_ed25519"

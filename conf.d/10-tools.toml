@@ -1,37 +1,10 @@
 [tools]
-gh = "latest"
-"github:bradschwartz/docker-credential-ghcr-login" = "latest"
 "aqua:eza-community/eza" = { version = "latest", os = ["linux"] }
 "conda:eza" = { version = "latest", os = ["macos"] }
 fzf = "latest"
-fnox = "latest"
 helix = "latest"
-hk = "latest"
-gitui = "latest"
-git-lfs = "latest"
-pitchfork = "latest"
 starship = "latest"
 vivid = "latest"
 cargo-binstall = "latest"
-delta = "latest"
-"aqua:reemus-dev/gitnr" = { version = "latest", os = ["macos"] }
 "aqua:BurntSushi/ripgrep" = "latest"
-"github:max-sixty/worktrunk" = "latest"
 "github:openai/symphony" = { version = "latest", bin = "symphony" }
-
-# Aqua omits Linux ARM64 for gitnr.
-[tools."github:reemus-dev/gitnr"]
-version = "latest"
-bin = "gitnr"
-os = ["linux"]
-[tools."github:reemus-dev/gitnr".platforms]
-linux-x64 = { asset_pattern = "gitnr-linux-amd64" }
-linux-arm64 = { asset_pattern = "gitnr-linux-arm64" }
-
-[tools."github:MitMaro/git-interactive-rebase-tool"]
-version = "latest"
-[tools."github:MitMaro/git-interactive-rebase-tool".platforms]
-macos-arm64 = { asset_pattern = "git-interactive-rebase-tool-*-macos-*_arm" }
-macos-x64 = { asset_pattern = "git-interactive-rebase-tool-*-macos-*_intel" }
-linux-x64 = { asset_pattern = "git-interactive-rebase-tool-*-ubuntu-*_amd64.deb" }
-linux-arm64 = { asset_pattern = "git-interactive-rebase-tool-*-ubuntu-*_arm64.deb" }

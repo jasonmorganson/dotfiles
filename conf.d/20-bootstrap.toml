@@ -4,7 +4,3 @@ run = "mise exec -- hk install --global --mise"
 
 [bootstrap.hooks.post-dotfiles]
 run = "mise run git-ignore && mise run github"
-
-[bootstrap.directories]
-"~/.local/state/python" = { mode = "0755" }
-"~/.config/claude" = { mode = "0755" }

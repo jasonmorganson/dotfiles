@@ -1,2 +1,5 @@
 [dotfiles]
 "~/.config/readline/inputrc" = { source = "inputrc", mode = "copy" }
+
+[env]
+INPUTRC = "{{ xdg_config_home }}/readline/inputrc"

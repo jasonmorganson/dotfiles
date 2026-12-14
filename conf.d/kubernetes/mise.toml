@@ -1,0 +1,9 @@
+[env]
+K9SCONFIG = "{{ xdg_config_home }}/k9s"
+KUBECONFIG = "{{ xdg_config_home }}/kube/config"
+MINIKUBE_HOME = "{{ xdg_data_home }}/minikube"
+
+[shell_alias]
+k = "kubectl"
+kns = "kubens"
+kctx = "kubectx"
