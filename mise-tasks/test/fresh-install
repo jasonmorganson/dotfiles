@@ -64,6 +64,9 @@ test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fi
 "$HOME/.local/bin/mise" exec -- sh -ec 'test -n "$LS_COLORS"; vivid --version'
 "$HOME/.local/bin/mise" exec -- gitnr --version
 git init -q "$HOME/ignore-test"
+"$HOME/.local/bin/mise" exec -- hk --version | grep -E '^hk 2[.]'
+git config --global --get hook.hk-pre-commit.command | grep -F 'hk run pre-commit'
+"$HOME/.local/bin/mise" exec -- git -C "$HOME/ignore-test" hook run pre-commit
 for file in .env .DS_Store .mise.local.toml mise/dev.local.toml \
     .envrc .direnv/cache .file.swp .file.swo file~ .fuse_hidden1 \
     .localized __MACOSX/file "$(printf 'Icon\r')"; do

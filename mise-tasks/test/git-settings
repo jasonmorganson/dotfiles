@@ -33,8 +33,9 @@ for scenario in fresh existing; do
             exit 1
         fi
         for section in branch diff status; do
-            test "$(git config --global --get-colorbool "color.$section" true)" = true
-            test "$(git config --global --get-colorbool "color.$section" false)" = false
+            test "$(TERM=xterm-256color git config --global --get-colorbool "color.$section" true)" = true
+            test "$(TERM=xterm-256color git config --global --get-colorbool "color.$section" false)" = false
+            test "$(TERM=dumb git config --global --get-colorbool "color.$section" true)" = false
         done
     else
         test "$(git config --global color.ui)" = never

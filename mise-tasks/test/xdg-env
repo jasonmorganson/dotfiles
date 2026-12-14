@@ -15,10 +15,17 @@ done
 
 # Start without inherited settings or installed tools.
 check_env() {
+    terminal=$1
+    shift
     env -i HOME="$fixture/home" PATH=/usr/bin:/bin XDG_CONFIG_HOME="$fixture/config" \
+        TERM="$terminal" \
         XDG_STATE_HOME="$fixture/state" XDG_CACHE_HOME="$fixture/cache" XDG_DATA_HOME="$fixture/data" \
         MISE_CONFIG_DIR="$root" MISE_TRUSTED_CONFIG_PATHS="$root" MISE_AUTO_INSTALL=false \
         "$@" "$(command -v mise)" exec -- sh -ec '
+        test "$TERM" = "$1"
+        test -z "${HK+x}${HK_PKL_BACKEND+x}${HK_STASH+x}"
+        test "$TERMINFO" = "$PWD/data/terminfo"
+        test "$TERMINFO_DIRS" = "$TERMINFO:/usr/share/terminfo"
         test "$HOME" = "$PWD/home"
         test "${CODEX_HOME-unset}" = "${PROFILE-unset}"
         test "${CLAUDE_CONFIG_DIR-unset}" = "${PROFILE-unset}"
@@ -31,8 +38,9 @@ check_env() {
         test "$(command -v fixture-shared)" = "$NPM_CONFIG_PREFIX/bin/fixture-shared"
         test "$(command -v fixture-go)" = "$GOPATH/bin/fixture-go"
         test "$(command -v fixture-cargo)" = "$CARGO_HOME/bin/fixture-cargo"
-        '
+        ' sh "$terminal"
 }
-check_env
-check_env PROFILE=/custom CODEX_HOME=/custom CLAUDE_CONFIG_DIR=/custom ZDOTDIR=/custom
+check_env dumb
+check_env tmux-256color
+check_env xterm-256color PROFILE=/custom CODEX_HOME=/custom CLAUDE_CONFIG_DIR=/custom ZDOTDIR=/custom
 echo "XDG defaults fixture passed"
