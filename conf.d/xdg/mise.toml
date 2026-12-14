@@ -4,6 +4,10 @@
 [task_config]
 includes = ["tasks"]
 
+[tasks."xdg:audit"]
+description = "Audit the home directory using xdg-shinobi."
+run = "xdg-shinobi"
+
 [env]
 # XDG
 XDG_CACHE_HOME = "{{ xdg_cache_home }}"

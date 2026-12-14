@@ -1,0 +1,42 @@
+#!/bin/sh
+#MISE description="Verify invalid XDG exports never replace the installed fragment."
+set -eu
+root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+export MISE_TASK_DIR="$fixture/xdg/tasks/xdg"
+mkdir -p "$MISE_TASK_DIR" "$fixture/xdg-generated"
+output="$fixture/xdg-generated/mise.toml"
+cp "$root/conf.d/xdg-generated/mise.toml" "$output"
+cat > "$fixture/xdg-shinobi" <<'STUB'
+#!/bin/sh
+printf '%s\n' "$EXPORT"
+STUB
+chmod +x "$fixture/xdg-shinobi"
+export PATH="$fixture:$PATH"
+
+reject() {
+    if EXPORT="$1" "$root/conf.d/xdg/tasks/xdg/generate" 2>"$fixture/error"; then
+        echo "Unexpectedly accepted: $1" >&2
+        exit 1
+    fi
+    cmp "$root/conf.d/xdg-generated/mise.toml" "$output"
+}
+reject '[env]'
+reject '[tools]
+FOO = "{{ xdg_cache_home }}/foo"'
+reject '[env]
+FOO = "{{ xdg_cache_home }}/../foo"'
+reject '[env]
+FOO = "{{ xdg_cache_home }}/foo"
+FOO = "{{ xdg_data_home }}/foo"'
+for key in HOME PATH CODEX_HOME CLAUDE_CONFIG_DIR GNUPGHOME HISTFILE ZDOTDIR XDG_CONFIG_HOME NPM_CONFIG_INIT_MODULE; do
+    reject "[env]
+$key = \"{{ xdg_config_home }}/foo\""
+done
+
+# A valid export need not contain any particular application.
+export EXPORT='[env]
+FOO = "{{ xdg_data_home }}/foo"'
+"$root/conf.d/xdg/tasks/xdg/generate"
+printf '%s\n' "$EXPORT" | cmp - "$output"

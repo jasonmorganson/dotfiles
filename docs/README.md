@@ -45,8 +45,8 @@ uses `~/.local/bin` directly and Mise's built-in `xdg_data_home` for tool bins.
 Bootstrap installs the pinned [xdg-shinobi fork](https://tangled.org/jason.morganson.me/xdg-shinobi)
 from prebuilt GitHub releases. Run `mise run xdg:audit` to inspect your home.
 After a version bump, run `mise run xdg:generate` and review the diff in
-`conf.d/xdg/generated.toml`. The relative symlink `conf.d/xdg-generated.toml`
-lets Mise discover that file alongside the handwritten configuration.
+`conf.d/xdg-generated/mise.toml`. Mise loads this generated fragment directly.
+The generator validates the exported paths before replacing the file.
 The generator excludes only `NPM_CONFIG_INIT_MODULE`. It sets Bash completion
 to `$XDG_CONFIG_HOME/bash-completion/bash_completion` and Python history to
 `$XDG_STATE_HOME/python_history`. Interactive Bash keeps its own history at
