@@ -1,14 +1,8 @@
-[bootstrap.directories]
-"~/.local/state/python" = { mode = "0755" }
-
 [env]
 MPLCONFIGDIR = "{{ xdg_config_home }}/matplotlib"
 PIP_CACHE_DIR = "{{ xdg_cache_home }}/pip"
-PYLINTHOME = "{{ xdg_cache_home }}/pylint"
-PYTHON_HISTORY = "{{ xdg_state_home }}/python/history"
 PYTHONPYCACHEPREFIX = "{{ xdg_cache_home }}/python/pycache"
 PYTHONUSERBASE = "{{ xdg_data_home }}/python"
-RYE_HOME = "{{ xdg_data_home }}/rye"
 
 [shell_alias]
 py = "python"

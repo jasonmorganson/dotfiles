@@ -44,7 +44,7 @@ for folder in bash docker fish git nushell pitchfork readline ssh zsh; do
 done
 cmp "$repo_root/conf.d/shell/hushlogin" "$fixture_root/home/.hushlogin"
 
-test -d "$fixture_root/home/.local/state/python"
+test ! -e "$fixture_root/home/.local/state/python"
 test -L "$fixture_root/home/.codex"
 test "$(cat "$fixture_root/home/.codex/sentinel")" = "preserve me"
 echo "Directory bootstrap preserves the Codex symlink"
@@ -86,6 +86,22 @@ check_startup() {
 check_startup bash login bash --noprofile --norc -lic '. ~/.bash_profile'
 check_startup bash interactive bash --noprofile -ic ':'
 check_startup bash script bash -c ':'
+
+# Use the deployed rc for two independent sessions under each state root.
+history_session() {
+    env -i HOME="$fixture_root/home" PATH="$fixture_root/bin:/usr/bin:/bin" \
+        TERM=dumb TRACE="$fixture_root/trace" XDG_STATE_HOME="$state" \
+        HISTFILE="$fixture_root/inherited" bash --noprofile -i
+}
+for state in '' "$fixture_root/custom state"; do
+    history_file="${state:-$fixture_root/home/.local/state}/bash/history"
+    printf '%s\n' 'echo history-marker' 'exit' | history_session >/dev/null
+    grep -Fxq 'echo history-marker' "$history_file"
+    printf '%s\n' 'history' 'printenv HISTFILE && exit 1' 'exit 0' | history_session > history-output
+    grep -Fq 'echo history-marker' history-output
+    test ! -e "$fixture_root/inherited"
+done
+
 if command -v zsh >/dev/null; then
     check_startup zsh login "$(command -v zsh)" -dlic ':'
     check_startup zsh interactive "$(command -v zsh)" -dic ':'

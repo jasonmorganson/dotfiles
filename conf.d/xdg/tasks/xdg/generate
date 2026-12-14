@@ -6,11 +6,8 @@ output="$MISE_TASK_DIR/../../generated.toml"
 tmp=$(mktemp "$output.XXXXXX")
 trap 'rm -f "$tmp"' EXIT
 
-# Keep the Bash completion and Python history paths and leave npm init unset.
 xdg-shinobi --export-env --format mise \
-    --exclude BASH_COMPLETION_USER_FILE \
-    --exclude NPM_CONFIG_INIT_MODULE \
-    --exclude PYTHON_HISTORY > "$tmp"
+    --exclude NPM_CONFIG_INIT_MODULE > "$tmp"
 grep -q '^GOPATH = ' "$tmp"
 chmod 644 "$tmp"
 mv "$tmp" "$output"

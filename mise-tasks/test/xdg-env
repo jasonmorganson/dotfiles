@@ -24,8 +24,12 @@ check_env() {
         "$@" "$(command -v mise)" exec -- sh -ec '
         test "$TERM" = "$1"
         test -z "${HK+x}${HK_PKL_BACKEND+x}${HK_STASH+x}"
+        test -z "${HISTFILE+x}${RYE_HOME+x}${PYLINTHOME+x}${NPM_CONFIG_INIT_MODULE+x}"
+        test "$BASH_COMPLETION_USER_FILE" = "$PWD/config/bash-completion/bash_completion"
+        test "$PYTHON_HISTORY" = "$PWD/state/python_history"
         test "$TERMINFO" = "$PWD/data/terminfo"
-        test "$TERMINFO_DIRS" = "$TERMINFO:/usr/share/terminfo"
+        test "${TERMINFO_DIRS-unset}" = "${PROFILE-unset}"
+        test "${GNUPGHOME-unset}" = "${PROFILE-unset}"
         test "$HOME" = "$PWD/home"
         test "$XDG_BIN_HOME" = "$HOME/.local/bin"
         case ":$PATH:" in *":$XDG_DATA_HOME/pnpm/bin:"*) exit 1 ;; esac
@@ -54,5 +58,6 @@ check_env() {
 }
 check_env dumb
 check_env tmux-256color
-check_env xterm-256color PROFILE=/custom CODEX_HOME=/custom CLAUDE_CONFIG_DIR=/custom ZDOTDIR=/custom
+check_env xterm-256color PROFILE=/custom CODEX_HOME=/custom CLAUDE_CONFIG_DIR=/custom \
+    ZDOTDIR=/custom GNUPGHOME=/custom TERMINFO_DIRS=/custom
 echo "XDG defaults fixture passed"

@@ -34,8 +34,8 @@ from any working directory after adoption.
 
 Each folder under `conf.d/` groups related tools, aliases, environment
 variables, and dotfiles. For example, `grep/` pairs ripgrep with its `ag`
-alias, `mise/` defines the `dotfiles` command, and `shell/` sets terminal
-defaults. Relative sources resolve from the folder containing `mise.toml`.
+alias, `mise/` defines the `dotfiles` command, and `shell/` configures the
+login shell. Relative sources resolve from the folder containing `mise.toml`.
 `conf.d/xdg/mise.toml` sets the five XDG roots. `conf.d/path/mise.toml`
 controls executable precedence. It loads before the XDG fragment, so it
 uses `~/.local/bin` directly and Mise's built-in `xdg_data_home` for tool bins.
@@ -47,11 +47,18 @@ from prebuilt GitHub releases. Run `mise run xdg:audit` to inspect your home.
 After a version bump, run `mise run xdg:generate` and review the diff in
 `conf.d/xdg/generated.toml`. The relative symlink `conf.d/xdg-generated.toml`
 lets Mise discover that file alongside the handwritten configuration.
-The generator preserves the Bash completion and Python history paths set
-by their fragments and leaves `NPM_CONFIG_INIT_MODULE` unset.
+The generator excludes only `NPM_CONFIG_INIT_MODULE`. It sets Bash completion
+to `$XDG_CONFIG_HOME/bash-completion/bash_completion` and Python history to
+`$XDG_STATE_HOME/python_history`. Interactive Bash keeps its own history at
+`$XDG_STATE_HOME/bash/history` without exporting `HISTFILE` to child shells.
 The committed TOML resolves custom XDG roots without running the generator
 at shell startup. Existing files stay in place. Review history paths before
 moving old history files into the new locations.
+
+Mise leaves `GNUPGHOME` and `TERMINFO_DIRS` to the caller. If a machine
+stores keys in `$XDG_DATA_HOME/gnupg`, set `GNUPGHOME` locally before
+updating to keep using that keyring. With no override, GnuPG normally
+uses `~/.gnupg`. The generated `TERMINFO` still points to the user database.
 
 ## Portability boundary
 

@@ -1,3 +1,9 @@
+if [[ $- == *i* ]]; then
+    HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/bash/history"
+    export -n HISTFILE
+    [[ -d ${HISTFILE%/*} ]] || mkdir -p "${HISTFILE%/*}"
+fi
+
 . "$HOME/.config/bash/integrations/fnox.bash"
 . "$HOME/.config/bash/integrations/pitchfork.bash"
 . "$HOME/.config/bash/integrations/wt.bash"
