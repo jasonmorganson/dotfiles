@@ -6,10 +6,8 @@
 "brew:git" = "latest"
 
 [bootstrap.hooks.post-tools]
-run = '''
-git_bin="$(mise bootstrap packages where brew:git)/bin"
-PATH="$git_bin:$PATH" mise exec -- hk install --global --mise --quiet
-'''
+description = "Install hk's Git hooks for every repository"
+run = "mise exec -- hk install --global --mise"
 
 [bootstrap.hooks.post-dotfiles]
 run = "mise run github"

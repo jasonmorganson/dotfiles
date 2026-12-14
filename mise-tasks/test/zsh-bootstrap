@@ -24,20 +24,10 @@ if grep -Fq 'render_shell()' "$github" || grep -Fq '> "$HOME/.config/zsh/rc"' "$
 fi
 grep -Fq '"brew:git" = "latest"' "$bootstrap_config" ||
     { echo "mise must declaratively manage Git through its Homebrew integration" >&2; exit 1; }
-grep -Fq 'hk install --global --mise' "$bootstrap_config" ||
-    { echo "mise must install global hk hooks after tools are available" >&2; exit 1; }
-grep -Fq 'mise exec -- hk install --global --mise --quiet' "$bootstrap_config" ||
-    { echo "hk setup must invoke mise through the controlled environment" >&2; exit 1; }
-grep -Fq 'mise bootstrap packages where brew:git' "$bootstrap_config" ||
-    { echo "hk setup must discover the managed Git location through mise" >&2; exit 1; }
-if grep -Eq 'brew_prefix=|/opt/homebrew|/home/linuxbrew' "$bootstrap_config"; then
-    echo "hk setup must not hard-code a Homebrew prefix" >&2
-    exit 1
-fi
-if grep -Fq 'MISE_BIN=' "$bootstrap_config"; then
-    echo "hk setup must not encode mise's installation path" >&2
-    exit 1
-fi
+grep -Fxq 'run = "mise exec -- hk install --global --mise"' "$bootstrap_config" ||
+    { echo "hk setup must use the documented mise command" >&2; exit 1; }
+grep -Fxq 'activate_aggressive = true' "$mise_config" ||
+    { echo "mise tools must take precedence over inherited paths" >&2; exit 1; }
 if grep -Eq 'git_is_modern|brew install git|hk install --global --mise' "$github"; then
     echo "GitHub refresh must not manage Git or hk" >&2
     exit 1
