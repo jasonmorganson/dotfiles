@@ -11,18 +11,23 @@ fixture_config="$fixture_root/config/nushell"
 fixture_data="$fixture_root/data"
 fixture_bin="$fixture_root/bin"
 mkdir -p "$fixture_config" "$fixture_bin"
-cp "$repo_root/conf.d/nushell/env.nu" "$fixture_config/env.nu"
+cp "$repo_root/conf.d/mise/env.nu" "$fixture_config/env.nu"
 cp "$repo_root/conf.d/nushell/config.nu" "$fixture_config/config.nu"
+mkdir "$fixture_config/integrations"
+cp "$repo_root/conf.d/fnox/fnox.nu" "$repo_root/conf.d/git/wt.nu" "$repo_root/conf.d/prompt/starship.nu" "$fixture_config/integrations/"
 for tool in mise starship fnox wt; do
     ln -s "$repo_root/mise-tasks/test/fixtures/nushell-tool" "$fixture_bin/$tool"
 done
 
 run_nu() {
+    : > "$fixture_root/trace"
     env \
         XDG_DATA_HOME="$fixture_data" \
         PATH="$fixture_bin:$PATH" \
+        NU_TRACE="$fixture_root/trace" \
         NU_FIXTURE_VERSION="$1" \
         nu -l --no-history --config-home "$fixture_config" -c '$env.MISE_FIXTURE' >/dev/null
+    printf "%s\n" mise fnox wt starship | diff -u - "$fixture_root/trace"
     env \
         XDG_DATA_HOME="$fixture_data" \
         nu --no-config-file --no-history -c "

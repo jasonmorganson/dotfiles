@@ -4,3 +4,9 @@ fnox = "latest"
 [env]
 FNOX_SHELL_OUTPUT = "none"
 FNOX_AGE_KEY_FILE = "~/.ssh/id_ed25519"
+
+[dotfiles]
+"~/.config/bash/integrations/fnox.bash" = { source = "fnox.bash", mode = "copy" }
+"~/.config/zsh/integrations/fnox.zsh" = { source = "fnox.zsh", mode = "copy" }
+"~/.config/fish/integrations/fnox.fish" = { source = "fnox.fish", mode = "copy" }
+"~/.config/nushell/integrations/fnox.nu" = { source = "fnox.nu", mode = "copy" }

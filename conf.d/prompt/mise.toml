@@ -1,2 +1,8 @@
 [tools]
 starship = "latest"
+
+[dotfiles]
+"~/.config/bash/integrations/starship.bash" = { source = "starship.bash", mode = "copy" }
+"~/.config/zsh/integrations/starship.zsh" = { source = "starship.zsh", mode = "copy" }
+"~/.config/fish/integrations/starship.fish" = { source = "starship.fish", mode = "copy" }
+"~/.config/nushell/integrations/starship.nu" = { source = "starship.nu", mode = "copy" }

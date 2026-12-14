@@ -8,6 +8,10 @@
 "brew:git" = "latest"
 
 [dotfiles]
+"~/.config/bash/integrations/wt.bash" = { source = "wt.bash", mode = "copy" }
+"~/.config/zsh/integrations/wt.zsh" = { source = "wt.zsh", mode = "copy" }
+"~/.config/fish/integrations/wt.fish" = { source = "wt.fish", mode = "copy" }
+"~/.config/nushell/integrations/wt.nu" = { source = "wt.nu", mode = "copy" }
 "~/.config/git/local" = { source = "local", mode = "copy" }
 "~/.config/git/codespaces" = { source = "codespaces", mode = "copy" }
 

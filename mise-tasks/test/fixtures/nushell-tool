@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+echo "$(basename "$0")" >> "$NU_TRACE"
 
 case "$(basename "$0")" in
     mise)

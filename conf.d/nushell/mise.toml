@@ -5,7 +5,6 @@
 "~/.config/nushell/scripts/nu_scripts" = { url = "https://github.com/nushell/nu_scripts.git" }
 
 [dotfiles]
-"~/.config/nushell/env.nu" = { source = "env.nu", mode = "copy" }
 "~/.config/nushell/config.nu" = { source = "config.nu", mode = "copy" }
 "~/.config/nushell/autoload/preferences.nu" = { source = "autoload/preferences.nu", mode = "copy" }
 "~/Library/Application Support/nushell" = { source = "~/.config/nushell", mode = "symlink" }

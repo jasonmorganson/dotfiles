@@ -34,7 +34,7 @@ done
 for folder in bash docker fish git nushell pitchfork readline ssh zsh; do
     for source in "$repo_root/conf.d/$folder/"*; do
         case "$source" in
-            */mise.toml|*/git/tasks) continue ;;
+            */mise.toml|*/git/tasks|*/wt.*|*/pitchfork.bash|*/pitchfork.zsh|*/pitchfork.fish) continue ;;
             */fish/*) target=".config/fish/conf.d" ;;
             */ssh/config) target=".ssh" ;;
             *) target=".config/$folder" ;;
@@ -48,3 +48,53 @@ test -d "$fixture_root/home/.local/state/python"
 test -L "$fixture_root/home/.codex"
 test "$(cat "$fixture_root/home/.codex/sentinel")" = "preserve me"
 echo "Directory bootstrap preserves the Codex symlink"
+
+# Exercise the installed entry points after two bootstraps. Each initializer
+# records its invocation and returns a valid empty script to the shell.
+mkdir bin
+cat >bin/initializer <<'SCRIPT'
+#!/bin/sh
+echo "${0##*/} $*" >> "$TRACE"
+SCRIPT
+chmod +x bin/initializer
+for tool in mise fnox pitchfork wt starship; do
+    ln -s initializer "bin/$tool"
+done
+
+check_startup() {
+    shell=$1
+    mode=$2
+    shift 2
+    : > trace
+    env -i HOME="$fixture_root/home" PATH="$fixture_root/bin:/usr/bin:/bin" \
+        TERM=dumb TRACE="$fixture_root/trace" "$@" </dev/null
+    {
+        if [ "$mode" = login ] && [ "$shell" != fish ]; then
+            echo "mise activate $shell --shims"
+        fi
+        if [ "$mode" != script ] || [ "$shell" = fish ]; then
+            echo "mise activate $shell"
+            echo "fnox activate $shell"
+            echo "pitchfork activate $shell"
+            echo "wt config shell init $shell"
+            echo "starship init $shell"
+        fi
+    } > expected
+    diff -u expected trace
+}
+
+check_startup bash login bash --noprofile --norc -lic '. ~/.bash_profile'
+check_startup bash interactive bash --noprofile -ic ':'
+check_startup bash script bash -c ':'
+if command -v zsh >/dev/null; then
+    check_startup zsh login "$(command -v zsh)" -dlic ':'
+    check_startup zsh interactive "$(command -v zsh)" -dic ':'
+    check_startup zsh script "$(command -v zsh)" -dc ':'
+fi
+if command -v fish >/dev/null; then
+    # macOS login shells run path_helper before Fish loads user snippets.
+    echo 'set -gx PATH "$HOME/../bin" $PATH' > home/.config/fish/conf.d/00-fixture.fish
+    check_startup fish login "$(command -v fish)" -lic 'true'
+    check_startup fish interactive "$(command -v fish)" -ic 'true'
+    check_startup fish script "$(command -v fish)" -c 'true'
+fi

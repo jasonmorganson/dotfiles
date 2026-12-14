@@ -1,4 +1,7 @@
 [dotfiles]
+"~/.config/bash/integrations/pitchfork.bash" = { source = "pitchfork.bash", mode = "copy" }
+"~/.config/zsh/integrations/pitchfork.zsh" = { source = "pitchfork.zsh", mode = "copy" }
+"~/.config/fish/integrations/pitchfork.fish" = { source = "pitchfork.fish", mode = "copy" }
 "~/.config/pitchfork/config.toml" = { source = "config.toml", mode = "copy" }
 
 [tools]

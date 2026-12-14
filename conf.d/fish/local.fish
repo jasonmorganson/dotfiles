@@ -1,4 +1,4 @@
-fnox activate fish | source
-pitchfork activate fish | source
-wt config shell init fish | source
-starship init fish | source
+source "$HOME/.config/fish/integrations/fnox.fish"
+source "$HOME/.config/fish/integrations/pitchfork.fish"
+source "$HOME/.config/fish/integrations/wt.fish"
+source "$HOME/.config/fish/integrations/starship.fish"

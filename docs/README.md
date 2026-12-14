@@ -121,3 +121,13 @@ Mise loads the platform files in `conf.d/path/` through `auto_env`. Linux
 adds Linuxbrew. macOS prioritizes Postgres.app 18 and adds Homebrew and
 OrbStack after managed tools. The global config leaves pnpm bin selection
 to the user's pnpm setup.
+
+## Shell startup
+
+The Mise fragment installs login shims for Bash and Zsh, interactive activation
+for both shells, the first Fish snippet and Nushell's environment file.
+Bash, Zsh and Fish load fnox, Pitchfork, Worktrunk and Starship in that order.
+The application fragments own the snippets in each shell's `integrations/`
+directory. Fish loads them from `local.fish` so they run once.
+Nushell regenerates the fnox and Worktrunk user autoload files and the
+Starship vendor autoload file. It does not load Pitchfork.
