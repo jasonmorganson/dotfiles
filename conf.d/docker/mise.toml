@@ -1,0 +1,6 @@
+[bootstrap.directories]
+"~/.config/docker" = { mode = "0755" }
+
+[dotfiles]
+"~/.config/docker/config.json" = { source = "config.json", mode = "copy" }
+"~/.docker" = { source = "~/.config/docker", mode = "symlink" }

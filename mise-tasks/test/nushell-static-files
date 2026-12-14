@@ -11,8 +11,8 @@ fixture_config="$fixture_root/config/nushell"
 fixture_data="$fixture_root/data"
 fixture_bin="$fixture_root/bin"
 mkdir -p "$fixture_config" "$fixture_bin"
-cp "$repo_root/home/.config/nushell/env.nu" "$fixture_config/env.nu"
-cp "$repo_root/home/.config/nushell/config.nu" "$fixture_config/config.nu"
+cp "$repo_root/conf.d/nushell/env.nu" "$fixture_config/env.nu"
+cp "$repo_root/conf.d/nushell/config.nu" "$fixture_config/config.nu"
 for tool in mise starship fnox wt; do
     ln -s "$repo_root/mise-tasks/test/fixtures/nushell-tool" "$fixture_bin/$tool"
 done

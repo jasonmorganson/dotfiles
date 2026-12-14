@@ -1,5 +1,5 @@
 #!/bin/sh
-#MISE description="Verify directory bootstrap preserves an existing Codex symlink."
+#MISE description="Verify repeated fragment installation and preserve an existing Codex symlink."
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
@@ -13,13 +13,32 @@ printf 'preserve me\n' > "$fixture_root/home/.codex/sentinel"
 sed -n '/^\[bootstrap.directories\]/,$p' "$repo_root/conf.d/20-bootstrap.toml" > "$fixture_root/config/config.toml"
 
 cd "$fixture_root"
-env -i \
-    HOME="$fixture_root/home" \
-    PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
-    MISE_CONFIG_DIR="$fixture_root/config" \
-    MISE_DATA_DIR="$fixture_root/data" \
-    MISE_TRUSTED_CONFIG_PATHS="$fixture_root/config" \
-    "$mise_bin" bootstrap --only files --yes </dev/null
+mkdir -p "$fixture_root/config/conf.d"
+for folder in "$repo_root"/conf.d/*/; do
+    cp -R "${folder%/}" "$fixture_root/config/conf.d/"
+done
+for pass in 1 2; do
+    env -i \
+        HOME="$fixture_root/home" \
+        PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+        MISE_CONFIG_DIR="$fixture_root/config" \
+        MISE_DATA_DIR="$fixture_root/data" \
+        MISE_TRUSTED_CONFIG_PATHS="$fixture_root/config" \
+        "$mise_bin" bootstrap --only files,dotfiles --yes </dev/null
+done
+
+for folder in bash docker fish git nushell pitchfork readline ssh zsh; do
+    for source in "$repo_root/conf.d/$folder/"*; do
+        case "$source" in
+            */mise.toml) continue ;;
+            */fish/*) target=".config/fish/conf.d" ;;
+            */ssh/config) target=".ssh" ;;
+            *) target=".config/$folder" ;;
+        esac
+        diff -r "$source" "$fixture_root/home/$target/$(basename "$source")"
+    done
+done
+cmp "$repo_root/conf.d/shell/hushlogin" "$fixture_root/home/.hushlogin"
 
 test -L "$fixture_root/home/.codex"
 test "$(cat "$fixture_root/home/.codex/sentinel")" = "preserve me"

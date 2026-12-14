@@ -12,7 +12,7 @@ export MISE_CONFIG_DIR="$fixture/mise" MISE_STATE_DIR="$fixture/state"
 export MISE_GLOBAL_CONFIG_FILE="$MISE_CONFIG_DIR/config.toml"
 mkdir -p "$MISE_CONFIG_DIR/conf.d"
 cp "$root/config.toml" "$MISE_GLOBAL_CONFIG_FILE"
-cp "$root/conf.d/25-git.toml" "$MISE_CONFIG_DIR/conf.d/"
+cp -R "$root/conf.d/git" "$MISE_CONFIG_DIR/conf.d/"
 
 for scenario in fresh existing; do
     export GIT_CONFIG_GLOBAL="$fixture/$scenario"
@@ -63,7 +63,7 @@ sed -e "s|~/.local/share/mise/repos/|$fixture/repos/|g" \
     -e "s|gitdir:/workspace/|gitdir:$fixture/workspace/|g" \
     -e "s|~/.config/git/|$fixture/profiles.d/|g" fresh > "$GIT_CONFIG_GLOBAL"
 mkdir profiles.d
-cp "$root/home/.config/git/local" "$root/home/.config/git/codespaces" profiles.d/
+cp "$root/conf.d/git/local" "$root/conf.d/git/codespaces" profiles.d/
 git init -q local
 git init -q workspace
 git -C local fixture-status --porcelain >/dev/null

@@ -30,13 +30,13 @@ default XDG configuration, that is `~/.config/mise`.
 `config.toml`, `conf.d/`, `mise-tasks/`, `tasks/`, `mise.lock`, and
 `miserc.toml` are therefore kept at this repository's root. `mise-tasks/` holds
 configuration-scoped tasks; `tasks/` holds tasks that mise exposes globally
-from any working directory. `home/` contains explicit dotfile source files
-and is not a special mise directory.
+from any working directory. Each application folder under `conf.d/` keeps its
+`mise.toml` alongside its dotfile sources. Relative sources resolve inside that folder.
 
 ## Portability boundary
 
 The adopted mise runtime—root configuration, `conf.d/`, `mise-tasks/`,
-`mise.lock`, and `home/`—is portable and contains no repository-owner or
+and `mise.lock`—is portable and contains no repository-owner or
 personal-identity defaults. Its GitHub task derives Git identity and signing
 keys from the authenticated `gh` user when available.
 
@@ -60,7 +60,7 @@ dotfiles
 Bootstrap requires mise v2026.11.15 or newer for Git settings. Preview changes
 with `mise bootstrap settings apply git --dry-run`. Bootstrap replaces the full
 `include.path` list and the conditional lists for `~/` and `/workspace/`. Keep
-additional includes in the corresponding arrays in `conf.d/25-git.toml`.
+additional includes in the corresponding arrays in `conf.d/git/mise.toml`.
 
 Bootstrap generates `~/.config/git/ignore` with gitnr using GitHub’s global
 `mise`, `macOS`, and `Linux` templates and Toptal’s `dotenv`, `direnv`, and

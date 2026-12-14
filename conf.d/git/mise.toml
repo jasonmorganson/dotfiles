@@ -1,3 +1,16 @@
+[bootstrap.directories]
+"~/.config/git" = { mode = "0755" }
+
+[bootstrap.repos]
+"~/.local/share/mise/repos/gitalias" = { url = "https://github.com/GitAlias/gitalias.git", ref = "main" }
+
+[bootstrap.packages]
+"brew:git" = "latest"
+
+[dotfiles]
+"~/.config/git/local" = { source = "local", mode = "copy" }
+"~/.config/git/codespaces" = { source = "codespaces", mode = "copy" }
+
 [bootstrap.settings.git]
 include.path = ["~/.local/share/mise/repos/gitalias/gitalias.txt"]
 includeIf."gitdir:~/".path = ["~/.config/git/local", "~/.config/git/user"]

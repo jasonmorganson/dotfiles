@@ -3,36 +3,23 @@
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-dotfiles="$repo_root/conf.d/30-dotfiles.toml"
 github="$repo_root/tasks/github"
 
 for shell_file in \
-    "$repo_root/home/.config/bash/rc" \
-    "$repo_root/home/.config/zsh/rc" \
-    "$repo_root/home/.config/fish/conf.d/00-mise.fish" \
-    "$repo_root/home/.config/fish/conf.d/local.fish" \
-    "$repo_root/home/.config/nushell/env.nu" \
-    "$repo_root/home/.config/nushell/config.nu"; do
+    "$repo_root/conf.d/bash/rc" \
+    "$repo_root/conf.d/zsh/rc" \
+    "$repo_root/conf.d/fish/00-mise.fish" \
+    "$repo_root/conf.d/fish/local.fish" \
+    "$repo_root/conf.d/nushell/env.nu" \
+    "$repo_root/conf.d/nushell/config.nu"; do
     [ -s "$shell_file" ] || { echo "missing static shell source: $shell_file" >&2; exit 1; }
 done
 
-grep -Fq '"~/.config/bash/rc" = { source = "../home/.config/bash/rc", mode = "copy" }' "$dotfiles" ||
-    { echo "bash rc must be dotfiles-managed" >&2; exit 1; }
-grep -Fq '"~/.config/zsh/rc" = { source = "../home/.config/zsh/rc", mode = "copy" }' "$dotfiles" ||
-    { echo "zsh rc must be dotfiles-managed" >&2; exit 1; }
-grep -Fq '"~/.config/fish/conf.d/00-mise.fish" = { source = "../home/.config/fish/conf.d/00-mise.fish", mode = "copy" }' "$dotfiles" ||
-    { echo "fish activation must be dotfiles-managed" >&2; exit 1; }
-grep -Fq '"~/.config/fish/conf.d/local.fish" = { source = "../home/.config/fish/conf.d/local.fish", mode = "copy" }' "$dotfiles" ||
-    { echo "fish rc must be dotfiles-managed" >&2; exit 1; }
-grep -Fq '"~/.config/nushell/env.nu" = { source = "../home/.config/nushell/env.nu", mode = "copy" }' "$dotfiles" ||
-    { echo "Nushell env must be dotfiles-managed" >&2; exit 1; }
-grep -Fq '"~/.config/nushell/config.nu" = { source = "../home/.config/nushell/config.nu", mode = "copy" }' "$dotfiles" ||
-    { echo "Nushell config must be dotfiles-managed" >&2; exit 1; }
 [ -x "$github" ] ||
     { echo "GitHub refresh task must be present in the standard mise task directory" >&2; exit 1; }
 
 for shell_kind in bash zsh; do
-    shell_file="$repo_root/home/.config/$shell_kind/rc"
+    shell_file="$repo_root/conf.d/$shell_kind/rc"
     [ "$(wc -l < "$shell_file" | tr -d ' ')" = 4 ] ||
         { echo "$shell_kind rc must contain exactly four commands" >&2; exit 1; }
     if grep -Eq '(^#|^[[:space:]]*(if|fi))' "$shell_file"; then
@@ -53,8 +40,8 @@ for shell_kind in bash zsh; do
     fi
 done
 
-fish_file="$repo_root/home/.config/fish/conf.d/local.fish"
-fish_activation="$repo_root/home/.config/fish/conf.d/00-mise.fish"
+fish_file="$repo_root/conf.d/fish/local.fish"
+fish_activation="$repo_root/conf.d/fish/00-mise.fish"
 [ "$(cat "$fish_activation")" = 'mise activate fish | source' ] ||
     { echo "fish must activate mise before local integrations" >&2; exit 1; }
 [ "$(wc -l < "$fish_file" | tr -d ' ')" = 4 ] ||
@@ -72,20 +59,16 @@ if grep -Fq 'mise exec --' "$fish_file"; then
     exit 1
 fi
 
-grep -Fq '"~/.config/git/local" = { source = "../home/.config/git/local", mode = "copy" }' "$dotfiles" ||
-    { echo "Git SSH signing settings must be copied separately" >&2; exit 1; }
-git_local="$repo_root/home/.config/git/local"
+git_local="$repo_root/conf.d/git/local"
 grep -Fq 'signingKey = ~/.ssh/id_ed25519.pub' "$git_local" ||
     { echo "SSH signing key must be static Git configuration" >&2; exit 1; }
 if grep -Fq 'signingkey = ~/.ssh/id_ed25519.pub' "$github"; then
     echo "GitHub refresh must not generate the static SSH signing key" >&2
     exit 1
 fi
-grep -Fq '"~/.config/ssh/known_hosts" = { source = "../home/.config/ssh/known_hosts", mode = "copy" }' "$dotfiles" ||
-    { echo "GitHub SSH host keys must be dotfiles-managed" >&2; exit 1; }
-github_ssh="$repo_root/home/.config/ssh/github.conf"
-github_known_hosts="$repo_root/home/.config/ssh/known_hosts"
-grep -Fq 'Include ~/.config/ssh/*.conf' "$repo_root/home/.ssh/config" ||
+github_ssh="$repo_root/conf.d/ssh/github.conf"
+github_known_hosts="$repo_root/conf.d/ssh/known_hosts"
+grep -Fq 'Include ~/.config/ssh/*.conf' "$repo_root/conf.d/ssh/config" ||
     { echo "SSH config must glob only configuration snippets" >&2; exit 1; }
 grep -Fq 'UserKnownHostsFile ~/.config/ssh/known_hosts ~/.ssh/known_hosts' "$github_ssh" ||
     { echo "GitHub SSH config must preserve user known hosts" >&2; exit 1; }
@@ -107,10 +90,10 @@ if grep -Fq '[bootstrap.mise_shell_activate]' "$repo_root/conf.d/20-bootstrap.to
     echo "shell activation must be explicitly ordered through dotfiles" >&2
     exit 1
 fi
-grep -Fq '"~/.bash_profile/activate" = { line = '\''eval "$(mise activate bash --shims)"'\'', position = "prepend" }' "$dotfiles" || exit 1
-grep -Fq '"~/.bashrc/activate" = { line = '\''eval "$(mise activate bash)"'\'', position = "prepend" }' "$dotfiles" || exit 1
-grep -Fq '"~/.zprofile/activate" = { line = '\''eval "$(mise activate zsh --shims)"'\'', position = "prepend" }' "$dotfiles" || exit 1
-grep -Fq '"~/.zshrc/activate" = { line = '\''eval "$(mise activate zsh)"'\'', position = "prepend" }' "$dotfiles" || exit 1
+grep -Fq '"~/.bash_profile/activate" = { line = '\''eval "$(mise activate bash --shims)"'\'', position = "prepend" }' "$repo_root/conf.d/bash/mise.toml" || exit 1
+grep -Fq '"~/.bashrc/activate" = { line = '\''eval "$(mise activate bash)"'\'', position = "prepend" }' "$repo_root/conf.d/bash/mise.toml" || exit 1
+grep -Fq '"~/.zprofile/activate" = { line = '\''eval "$(mise activate zsh --shims)"'\'', position = "prepend" }' "$repo_root/conf.d/zsh/mise.toml" || exit 1
+grep -Fq '"~/.zshrc/activate" = { line = '\''eval "$(mise activate zsh)"'\'', position = "prepend" }' "$repo_root/conf.d/zsh/mise.toml" || exit 1
 if grep -Eq 'activate nu|starship init nu|fnox activate nu|wt config shell init nu|env\.nu|config\.nu' "$github"; then
     echo "GitHub refresh must not generate Nushell integration" >&2
     exit 1
