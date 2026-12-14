@@ -34,7 +34,7 @@ if grep -Eq 'git_is_modern|brew install git|hk install --global --mise' "$github
 fi
 grep -Fq 'hk = "latest"' "$repo_root/conf.d/git/mise.toml" ||
     { echo "mise must manage hk" >&2; exit 1; }
-grep -Fq 'min_version = "2026.11.15"' "$mise_config" ||
+grep -Fq 'min_version = "2026.11.16"' "$mise_config" ||
     { echo "mise config must require the declarative bootstrap release" >&2; exit 1; }
 grep -Fq 'dotfiles = "mise bootstrap --update --yes --force-dotfiles"' "$aliases_config" ||
     { echo "dotfiles alias must update repositories and reapply the machine configuration" >&2; exit 1; }
