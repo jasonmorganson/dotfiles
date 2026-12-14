@@ -1,0 +1,5 @@
+[env]
+_.path = [
+    "/Applications/Postgres.app/Contents/Versions/18/bin",
+    { path = ["/opt/homebrew/bin", "/opt/homebrew/sbin", "~/.orbstack/bin"], position = "append" },
+]

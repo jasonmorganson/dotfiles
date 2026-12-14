@@ -65,6 +65,10 @@ test "$(readlink "$HOME/.config/mise/conf.d/xdg-generated.toml")" = xdg/generate
 "$HOME/.local/bin/mise" run xdg:generate
 cmp /tmp/source/conf.d/xdg/generated.toml "$HOME/.config/mise/conf.d/xdg/generated.toml"
 test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
+"$HOME/.local/bin/mise" exec -- sh -ec '
+    test "$(command -v fish)" = /home/linuxbrew/.linuxbrew/bin/fish
+    case "$PATH" in *Postgres.app*|*orbstack*|*/opt/homebrew/*|*/pnpm/bin:*) exit 1 ;; esac
+'
 "$HOME/.local/bin/mise" exec -- sh -ec 'test -n "$LS_COLORS"; vivid --version'
 "$HOME/.local/bin/mise" exec -- gitnr --version
 git init -q "$HOME/ignore-test"

@@ -1,17 +1,10 @@
 [env]
 _.path = [
-    "~/.orbstack/bin",
-    "/Applications/Postgres.app/Contents/Versions/18/bin",
     "~/.local/bin",
     "{{ xdg_data_home }}/npm/bin",
-    "{{ xdg_data_home }}/pnpm/bin",
     "{{ xdg_data_home }}/go/bin",
     "{{ xdg_data_home }}/cargo/bin",
     { path = [
-        "/home/linuxbrew/.linuxbrew/bin",
-        "/home/linuxbrew/.linuxbrew/sbin",
-        "/opt/homebrew/bin",
-        "/opt/homebrew/sbin",
         "/usr/local/bin",
         "/usr/bin",
         "/usr/sbin",

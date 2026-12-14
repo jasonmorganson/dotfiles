@@ -1,0 +1,4 @@
+[env]
+_.path = [
+    { path = ["/home/linuxbrew/.linuxbrew/bin", "/home/linuxbrew/.linuxbrew/sbin"], position = "append" },
+]

@@ -28,6 +28,13 @@ check_env() {
         test "$TERMINFO_DIRS" = "$TERMINFO:/usr/share/terminfo"
         test "$HOME" = "$PWD/home"
         test "$XDG_BIN_HOME" = "$HOME/.local/bin"
+        case ":$PATH:" in *":$XDG_DATA_HOME/pnpm/bin:"*) exit 1 ;; esac
+        case "$(uname -s):$PATH:" in
+            Darwin:*linuxbrew*|Linux:*orbstack*|Linux:*Postgres.app*|Linux:*/opt/homebrew/*) exit 1 ;;
+            Darwin:/Applications/Postgres.app/Contents/Versions/18/bin:*:/opt/homebrew/bin:/opt/homebrew/sbin:"$HOME/.orbstack/bin":/usr/local/bin:*) ;;
+            Linux:*:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/usr/local/bin:*) ;;
+            Darwin:*|Linux:*) echo "Unexpected platform PATH: $PATH" >&2; exit 1 ;;
+        esac
         case ":$PATH:" in
             *":$XDG_BIN_HOME:$NPM_CONFIG_PREFIX/bin:"*) ;;
             *) echo "Expected the local bin directory before npm" >&2; exit 1 ;;

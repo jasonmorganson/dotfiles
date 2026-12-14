@@ -113,3 +113,11 @@ dotfiles
 ### Docker Compose
 
 `docker-compose run dotfiles`
+
+## Platform paths
+
+The shared PATH includes local, npm, Go and Cargo bins and system fallbacks.
+Mise loads the platform files in `conf.d/path/` through `auto_env`. Linux
+adds Linuxbrew. macOS prioritizes Postgres.app 18 and adds Homebrew and
+OrbStack after managed tools. The global config leaves pnpm bin selection
+to the user's pnpm setup.

@@ -63,10 +63,4 @@ fi
 grep -Fq '"{{ xdg_data_home }}/npm/bin"' "$path_config" ||
     { echo "mise PATH must include npm's configured global bin directory" >&2; exit 1; }
 
-grep -Fq '"{{ xdg_data_home }}/pnpm/bin"' "$path_config" ||
-    { echo "mise PATH must include pnpm's global bin directory" >&2; exit 1; }
-
-grep -Fq '"/home/linuxbrew/.linuxbrew/bin"' "$path_config" ||
-    { echo "mise PATH must include the canonical Linuxbrew prefix" >&2; exit 1; }
-
 echo "zsh bootstrap ordering fixtures passed"
