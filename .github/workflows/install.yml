@@ -15,5 +15,11 @@ jobs:
     runs-on: ${{ matrix.platform }}
     steps:
     - uses: actions/checkout@v7
+    - name: Allow unattended login shell changes on Linux
+      if: runner.os == 'Linux'
+      run: sudo sed -i '1i auth sufficient pam_permit.so' /etc/pam.d/chsh
     - name: Run install script
       run: ./install.sh
+    - name: Verify login shell on Linux
+      if: runner.os == 'Linux'
+      run: test "$(getent passwd "$(id -un)" | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
