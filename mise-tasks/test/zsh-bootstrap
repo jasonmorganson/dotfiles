@@ -60,7 +60,7 @@ if grep -Fq 'node = "node --experimental-transform-types"' "$repo_root"/conf.d/*
     exit 1
 fi
 
-grep -Fq '"{{ env.NPM_CONFIG_PREFIX }}/bin"' "$environment_config" ||
+grep -Fq '"{{ xdg_data_home }}/npm/bin"' "$environment_config" ||
     { echo "mise PATH must include npm's configured global bin directory" >&2; exit 1; }
 
 grep -Fq '"{{ xdg_data_home }}/pnpm/bin"' "$environment_config" ||

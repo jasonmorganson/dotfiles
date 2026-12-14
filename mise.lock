@@ -423,6 +423,35 @@ checksum = "sha256:3aaec3129874557cfbd3f4097338c29ea86f64980564400ad9a8c31d4dea2
 url = "https://github.com/bradschwartz/docker-credential-ghcr-login/releases/download/v0.2.0/docker-credential-ghcr-login_0.2.0_windows_amd64.zip"
 url_api = "https://api.github.com/repos/bradschwartz/docker-credential-ghcr-login/releases/assets/526408380"
 
+[[tools."github:jasonmorganson/xdg-shinobi"]]
+version = "0.3.0"
+backend = "github:jasonmorganson/xdg-shinobi"
+specifiers = ["0.3.0"]
+
+[tools."github:jasonmorganson/xdg-shinobi"."platforms.linux-arm64"]
+checksum = "sha256:84d7061e2e60a9da3256a31d69a8341548a1c8d79e94551769135848fa9ac911"
+checksum_source = "mise-versions"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.3.0/xdg-shinobi-v0.3.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/881484590"
+
+[tools."github:jasonmorganson/xdg-shinobi"."platforms.linux-x64"]
+checksum = "sha256:3f2be9b9436d0aea48403b96264dce6a7c1732c73353d0fe2e494e0a1706b70e"
+checksum_source = "mise-versions"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.3.0/xdg-shinobi-v0.3.0-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/881484581"
+
+[tools."github:jasonmorganson/xdg-shinobi"."platforms.macos-arm64"]
+checksum = "sha256:fc910a4d3b9a96a2583b0e6fb01111d43654c63f629bd62ac476e57ec1a0f371"
+checksum_source = "mise-versions"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.3.0/xdg-shinobi-v0.3.0-macos-arm64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/881484574"
+
+[tools."github:jasonmorganson/xdg-shinobi"."platforms.macos-x64"]
+checksum = "sha256:f5e0fd0333b9237cb72b25ef4cf5ffd53aa6dbbd122d85912c811eadd3498bd2"
+checksum_source = "mise-versions"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.3.0/xdg-shinobi-v0.3.0-macos-x64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/881484587"
+
 [[tools."github:max-sixty/worktrunk"]]
 version = "0.77.0"
 backend = "github:max-sixty/worktrunk"

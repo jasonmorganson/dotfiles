@@ -36,13 +36,24 @@ Each folder under `conf.d/` groups related tools, aliases, environment
 variables, and dotfiles. For example, `grep/` pairs ripgrep with its `ag`
 alias, `mise/` defines the `dotfiles` command, and `shell/` sets terminal
 defaults. Relative sources resolve from the folder containing `mise.toml`.
-`conf.d/40-env.toml` holds shared environment defaults and PATH ordering.
+`conf.d/40-env.toml` holds the five XDG roots and PATH ordering.
+The npm and GnuPG fragments preserve their existing paths.
+
+## XDG defaults
+
+Bootstrap installs the pinned [xdg-shinobi fork](https://tangled.org/jason.morganson.me/xdg-shinobi)
+from prebuilt GitHub releases. Run `mise run xdg:audit` to inspect your home.
+After a version bump, run `mise run xdg:generate` and review the diff in
+`conf.d/xdg/mise.toml`. The task excludes settings owned by other fragments.
+The committed TOML resolves custom XDG roots without running the generator
+at shell startup. Existing files stay in place. Review history paths before
+moving old history files into the new locations.
 
 ## Portability boundary
 
 The adopted mise runtime—root configuration, `conf.d/`, `mise-tasks/`,
-and `mise.lock`—is portable and contains no repository-owner or
-personal-identity defaults. Its GitHub task derives Git identity and signing
+and `mise.lock`—contains no personal-identity defaults. The xdg-shinobi
+owner identifies the public dependency. The GitHub task derives Git identity and signing
 keys from the authenticated `gh` user when available. Run
 `mise run git:refresh-identity` after signing in to refresh both.
 

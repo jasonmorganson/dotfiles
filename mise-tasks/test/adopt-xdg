@@ -32,7 +32,7 @@ export HOME="$fixture_root/home" XDG_CONFIG_HOME="$fixture_root/xdg-config"
 export MISE_DATA_DIR="$fixture_root/mise-data"
 mise tasks ls --global --name-only > "$fixture_root/tasks.txt"
 
-for task in git:generate-ignore git:refresh-identity; do
+for task in git:generate-ignore git:refresh-identity xdg:generate xdg:audit; do
     grep -Fxq "$task" "$fixture_root/tasks.txt" || { echo "Missing task: $task" >&2; exit 1; }
 done
 if grep -Exq 'github|git-ignore' "$fixture_root/tasks.txt"; then

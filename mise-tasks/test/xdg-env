@@ -1,0 +1,38 @@
+#!/bin/sh
+#MISE description="Verify static XDG defaults, protected profiles and executable precedence."
+set -eu
+root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+cd "$fixture"
+fixture=$(pwd -P)
+mkdir -p home config data cache state
+for app in npm go cargo; do
+    mkdir -p "data/$app/bin"
+    touch "data/$app/bin/fixture-$app" "data/$app/bin/fixture-shared"
+    chmod +x "data/$app/bin/"*
+done
+
+# Start without inherited settings or installed tools.
+check_env() {
+    env -i HOME="$fixture/home" PATH=/usr/bin:/bin XDG_CONFIG_HOME="$fixture/config" \
+        XDG_STATE_HOME="$fixture/state" XDG_CACHE_HOME="$fixture/cache" XDG_DATA_HOME="$fixture/data" \
+        MISE_CONFIG_DIR="$root" MISE_TRUSTED_CONFIG_PATHS="$root" MISE_AUTO_INSTALL=false \
+        "$@" "$(command -v mise)" exec -- sh -ec '
+        test "$HOME" = "$PWD/home"
+        test "${CODEX_HOME-unset}" = "${PROFILE-unset}"
+        test "${CLAUDE_CONFIG_DIR-unset}" = "${PROFILE-unset}"
+        test "${ZDOTDIR-unset}" = "${PROFILE-unset}"
+        test "$NODE_REPL_HISTORY" = "$PWD/state/node_repl_history"
+        test "$NPM_CONFIG_USERCONFIG" = "$PWD/config/npm/npmrc"
+        test "$NPM_CONFIG_CACHE" = "$PWD/cache/npm"
+        test "$NPM_CONFIG_LOGS_DIR" = "$PWD/state/npm/logs"
+        test "$NPM_CONFIG_PREFIX" = "$PWD/data/npm"
+        test "$(command -v fixture-shared)" = "$NPM_CONFIG_PREFIX/bin/fixture-shared"
+        test "$(command -v fixture-go)" = "$GOPATH/bin/fixture-go"
+        test "$(command -v fixture-cargo)" = "$CARGO_HOME/bin/fixture-cargo"
+        '
+}
+check_env
+check_env PROFILE=/custom CODEX_HOME=/custom CLAUDE_CONFIG_DIR=/custom ZDOTDIR=/custom
+echo "XDG defaults fixture passed"

@@ -1,0 +1,4 @@
+#!/bin/sh
+#MISE description="Audit the home directory using xdg-shinobi."
+set -eu
+exec xdg-shinobi "$@"

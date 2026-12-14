@@ -1,0 +1,2 @@
+[env]
+GNUPGHOME = "{{ xdg_data_home }}/gnupg"
