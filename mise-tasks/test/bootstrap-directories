@@ -66,7 +66,7 @@ grep -Fxq preserve home/.docker/config.json
 for folder in bash fish git nushell pitchfork readline ssh zsh; do
     for source in "$repo_root/conf.d/$folder/"*; do
         case "$source" in
-            */mise.toml|*/shell|*/tasks|*/autoload) continue ;;
+            */mise.toml|*/shell|*/tasks|*/gh-refresh-identity|*/autoload) continue ;;
             */history.bash) cmp "$source" home/.config/bash/conf.d/10-history.bash; continue ;;
             */preferences.zsh) cmp "$source" home/.config/zsh/conf.d/99-preferences.zsh; continue ;;
             */fish/*) target=".config/fish/conf.d" ;;

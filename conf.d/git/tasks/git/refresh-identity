@@ -2,32 +2,14 @@
 #MISE description="Refresh Git identity and SSH signing keys from GitHub."
 set -eu
 
-filter='
-    .login,
-    "[user]",
-    "    name = \((.name // .login) | @json)",
-    "    email = \("\(.id)+\(.login)@users.noreply.github.com" | @json)"
-'
-
-if [ -n "${GITHUB_USER:-}" ]; then
-    profile=$(gh api "users/$GITHUB_USER" --jq "$filter")
-else
-    profile=$(gh api user --jq "select(.type == \"User\") | ($filter)" 2>/dev/null) || profile=
+extension=gh-refresh-identity
+source_dir=$(CDPATH= cd -P -- "$(dirname "$0")/../../$extension" && pwd)
+installed="${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/$extension"
+if [ ! -e "$installed" ] && [ ! -L "$installed" ]; then
+    (cd "$source_dir" && gh extension install .)
 fi
-
-if [ -z "$profile" ]; then
-    echo "GitHub identity unavailable. Set GITHUB_USER or run mise run git:refresh-identity after signing in."
-    exit 0
+if [ ! -L "$installed" ] || [ "$(CDPATH= cd -P -- "$installed" && pwd)" != "$source_dir" ]; then
+    echo "Refusing to run an unrelated extension at $installed" >&2
+    exit 1
 fi
-
-{
-    read -r login
-    keys=$(gh api --paginate "users/$login/ssh_signing_keys" --jq '.[].key' </dev/null)
-
-    cat >~/.config/git/user
-    printf '%s\n' "$keys" | awk -v login="$login" 'NF { print login, $0 }' >~/.ssh/allowed_signers
-} <<EOF
-$profile
-EOF
-
-echo "Git identity refreshed for $login"
+exec gh refresh-identity "$@"

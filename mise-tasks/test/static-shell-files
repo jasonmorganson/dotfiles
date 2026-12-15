@@ -3,7 +3,7 @@
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-github="$repo_root/conf.d/git/tasks/git/refresh-identity"
+github="$repo_root/conf.d/git/gh-refresh-identity/gh-refresh-identity"
 
 for shell_file in \
     "$repo_root/conf.d/bash/rc" \
@@ -15,7 +15,7 @@ for shell_file in \
 done
 
 [ -x "$github" ] ||
-    { echo "GitHub refresh task must be present in the Git fragment task directory" >&2; exit 1; }
+    { echo "GitHub refresh extension must be executable" >&2; exit 1; }
 
 git_local="$repo_root/conf.d/git/local"
 grep -Fq 'signingKey = ~/.ssh/id_ed25519.pub' "$git_local" ||

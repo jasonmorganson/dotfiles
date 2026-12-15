@@ -4,7 +4,7 @@ set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
 dotfiles="$repo_root/conf.d/zsh/mise.toml"
-github="$repo_root/conf.d/git/tasks/git/refresh-identity"
+github="$repo_root/conf.d/git/gh-refresh-identity/gh-refresh-identity"
 bootstrap_config="$repo_root/conf.d/git/mise.toml"
 path_config="$repo_root/conf.d/path/mise.toml"
 aliases_config="$repo_root/conf.d/mise/mise.toml"
