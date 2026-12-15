@@ -11,7 +11,7 @@ if git -C "$repo_root" grep -n -i -E "$owner|$domain|$repository" -- \
     config.toml config.macos.toml miserc.toml mise.lock conf.d mise-tasks \
     ":(exclude)mise-tasks/test/fixtures" |
     sed -E "/^(conf[.]d\/xdg\/mise[.]toml|mise[.]lock):/s#(github:|github[.]com/(repos/)?)$owner/xdg-shinobi([/\"])#dependency\\3#g" |
-    sed "/^conf[.]d\/git\/mise[.]toml:[0-9]*:gh extension install $owner\/gh-refresh-identity$/d" |
+    sed "/^conf[.]d\/git\/mise[.]toml:[0-9]*:mise exec -- gh extension install $owner\/gh-refresh-identity$/d" |
     grep -i -E "$owner|$domain|$repository"; then
     echo "the adopted mise runtime must not contain branded identity values" >&2
     exit 1

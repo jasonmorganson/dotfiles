@@ -175,8 +175,8 @@ description = "Generate global Git ignores and refresh Git identity"
 run = '''
 set -e
 mise run git:generate-ignore
-gh extension install jasonmorganson/gh-refresh-identity
-gh refresh-identity
+mise exec -- gh extension install jasonmorganson/gh-refresh-identity
+mise exec -- gh refresh-identity
 '''
 
 [skills.gh]

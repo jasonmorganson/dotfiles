@@ -14,6 +14,11 @@ chmod +x bin/gh
 sed -n '/^\[bootstrap.hooks.post-dotfiles\]/,/^$/p' "$repo_root/conf.d/git/mise.toml" >mise/config.toml
 echo '[tasks."git:generate-ignore"]
 run = "true"' >>mise/config.toml
-PATH="$fixture/bin:$PATH" mise bootstrap --only dotfiles --yes
+# Only Mise should expose the fixture gh, just like a fresh tool install.
+mkdir host
+printf '%s\n' '#!/bin/sh' 'exit 127' >host/gh
+chmod +x host/gh
+printf '[env]\n_.path = ["%s/bin"]\n' "$fixture" >>mise/config.toml
+PATH="$fixture/host:$PATH" mise bootstrap --only dotfiles --yes
 grep -Eq '^extension install [^/]+/gh-refresh-identity$' calls
 test "$(tail -1 calls)" = refresh-identity
