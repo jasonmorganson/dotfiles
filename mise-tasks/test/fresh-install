@@ -61,6 +61,7 @@ env -i \
 
 test "$(git -C "$HOME/.config/mise" rev-parse HEAD)" = "$(git -C /tmp/source rev-parse HEAD)"
 test -f "$HOME/.config/mise/conf.d/xdg-generated/mise.toml"
+grep -Eq '"ghcr.io"[[:space:]]*:[[:space:]]*"ghcr-login"' "$HOME/.config/docker/config.json"
 for tool in fnox github-max-sixty-worktrunk starship; do
     test -s "$HOME/.local/share/mise/installs/$tool/global/init.nu"
 done

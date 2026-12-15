@@ -21,6 +21,9 @@ git_config="$fixture_root/config/conf.d/git/mise.toml"
 awk '/^\[/ { skip = /^\[bootstrap\.hooks\./ } !skip' "$git_config" > "$fixture_root/files.toml"
 mv "$fixture_root/files.toml" "$git_config"
 
+docker="$fixture_root/home/.config/docker/config.json"
+mkdir -p "$(dirname "$docker")"
+echo '{"auths":{"example.org":{}},"currentContext":"desktop","credHelpers":{"example.org":"other","ghcr.io":"old"}}' >"$docker"
 apply_files() {
     env -i \
         HOME="$fixture_root/home" \
@@ -30,10 +33,20 @@ apply_files() {
         MISE_TRUSTED_CONFIG_PATHS="$fixture_root/config" \
         "$mise_bin" bootstrap --only files,dotfiles --yes --prune-dotfiles </dev/null
 }
-apply_files
-apply_files
 
-for folder in bash docker fish git nushell pitchfork readline ssh zsh; do
+for pass in 1 2; do
+    apply_files
+    if [ "$pass" = 1 ]; then
+        grep -Eq '"ghcr.io"[[:space:]]*:[[:space:]]*"ghcr-login"' "$docker"
+        grep -Eq '"example.org"[[:space:]]*:[[:space:]]*"other"' "$docker"
+        grep -Fq '"auths"' "$docker"
+        grep -Fq '"desktop"' "$docker"
+        cp "$docker" "$fixture_root/merged.json"
+    fi
+done
+cmp "$docker" "$fixture_root/merged.json"
+
+for folder in bash fish git nushell pitchfork readline ssh zsh; do
     for source in "$repo_root/conf.d/$folder/"*; do
         case "$source" in
             */mise.toml|*/shell|*/tasks|*/autoload) continue ;;
@@ -53,7 +66,6 @@ test "$(cat "$fixture_root/home/.codex/sentinel")" = "preserve me"
 echo "Directory bootstrap preserves the Codex symlink"
 
 # Exercise the installed entry points after two bootstraps. Each initializer
-# records its invocation and returns a valid empty script to the shell.
 mkdir bin
 cat >bin/initializer <<'SCRIPT'
 #!/bin/sh
