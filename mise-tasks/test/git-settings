@@ -78,7 +78,7 @@ test "$(git -C workspace config credential.helper)" = /.codespaces/bin/gitcreden
 
 # Verify the CLI invocation offline. The fresh install checks the live templates.
 export HOME="$fixture/home"
-mkdir bin
+mkdir -p bin "$HOME/.config/git"
 cat > bin/gitnr <<'EOF'
 #!/bin/sh
 set -eu
@@ -86,6 +86,9 @@ test "$#" -eq 9
 test "$1 $2 $3 $4 $5 $6 $7" = "create ghg:mise ghg:macOS ghg:Linux tt:dotenv tt:direnv tt:vim"
 test "$8" = "--file"
 test "$9" = "$HOME/.config/git/ignore"
+touch "$9"
 EOF
 chmod +x bin/gitnr
-PATH="$fixture/bin:$PATH" "$root/conf.d/git/tasks/git/generate-ignore"
+PATH="$fixture/bin:$PATH" MISE_DATA_DIR="$fixture/data" MISE_AUTO_INSTALL=false MISE_OFFLINE=true \
+    mise run git:generate-ignore
+test -f "$HOME/.config/git/ignore"

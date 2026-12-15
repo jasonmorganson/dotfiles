@@ -168,6 +168,10 @@ g = "git"
 [task_config]
 includes = ["tasks"]
 
+[tasks."git:generate-ignore"]
+description = "Generate the global Git ignore file from gitnr templates."
+run = 'gitnr create ghg:mise ghg:macOS ghg:Linux tt:dotenv tt:direnv tt:vim --file "$HOME/.config/git/ignore"'
+
 [bootstrap.hooks.post-tools]
 description = "Install global Git hooks with hk"
 run = "mise exec -- hk install --global --mise"
