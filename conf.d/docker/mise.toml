@@ -1,9 +1,5 @@
-[bootstrap.directories]
-"~/.config/docker" = { mode = "0755" }
-
 [dotfiles]
 "~/.config/docker/config.json/ghcr" = { source = "config.json", merge = true }
-"~/.docker" = { source = "~/.config/docker", mode = "symlink" }
 
 [tools]
 "github:bradschwartz/docker-credential-ghcr-login" = "latest"

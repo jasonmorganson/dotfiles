@@ -22,6 +22,8 @@ awk '/^\[/ { skip = /^\[bootstrap\.hooks\./ } !skip' "$git_config" > "$fixture_r
 mv "$fixture_root/files.toml" "$git_config"
 
 docker="$fixture_root/home/.config/docker/config.json"
+mkdir -p home/.docker
+echo preserve >home/.docker/config.json
 mkdir -p "$(dirname "$docker")"
 echo '{"auths":{"example.org":{}},"currentContext":"desktop","credHelpers":{"example.org":"other","ghcr.io":"old"}}' >"$docker"
 mkdir bin
@@ -58,6 +60,8 @@ for pass in 1 2; do
     fi
 done
 cmp "$docker" "$fixture_root/merged.json"
+test ! -L home/.docker
+grep -Fxq preserve home/.docker/config.json
 
 for folder in bash fish git nushell pitchfork readline ssh zsh; do
     for source in "$repo_root/conf.d/$folder/"*; do

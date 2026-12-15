@@ -104,6 +104,7 @@ The installer and the `dotfiles` alias leave conflicting dotfiles for review.
 Use `mise bootstrap --dry-run` to inspect pending changes. Mise merges
 only `credHelpers["ghcr.io"]` into `~/.config/docker/config.json`.
 Docker retains its registry logins, other helpers and current context.
+Mise sets `DOCKER_CONFIG` to the XDG directory and leaves `~/.docker` untouched.
 
 Bootstrap requires mise v2026.12.7 or newer. On macOS, it installs the Xcode
 Command Line Tools before packages when they are missing; this may require sudo.
