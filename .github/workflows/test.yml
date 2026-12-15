@@ -1,6 +1,13 @@
 name: Test
 
-on: pull_request
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   # CI exercises the repository as the global mise config before adoption.

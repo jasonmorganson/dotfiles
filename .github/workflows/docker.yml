@@ -1,6 +1,10 @@
 name: Build and push Docker image
 
-on: push
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
 
 env:
   IMAGE: ${{ github.repository_owner }}/dotfiles
