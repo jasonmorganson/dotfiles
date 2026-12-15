@@ -1,5 +1,5 @@
 #!/bin/sh
-#MISE description="Verify static XDG defaults, protected profiles and executable precedence."
+#MISE description="Verify published XDG defaults, protected profiles and executable precedence."
 set -eu
 root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)
 fixture=$(mktemp -d)
@@ -13,14 +13,26 @@ for app in npm go cargo; do
     chmod +x "data/$app/bin/"*
 done
 
-# Start without inherited settings or installed tools.
+# Start without tools, then install only the exporter and verify offline use.
+mkdir -p bootstrap/conf.d
+cp -R "$root/conf.d/xdg" bootstrap/conf.d/
+cp "$root/mise.lock" bootstrap/
+bootstrap_mise() {
+    env -i HOME="$fixture/home" PATH=/usr/bin:/bin XDG_DATA_HOME="$fixture/data" \
+        MISE_CONFIG_DIR="$fixture/bootstrap" MISE_TRUSTED_CONFIG_PATHS="$fixture/bootstrap" \
+        MISE_AUTO_INSTALL=false MISE_YES=true "$(command -v mise)" "$@"
+}
+bootstrap_mise exec -- sh -ec 'test -z "${ACKRC+x}"'
+test -f data/mise/plugins/xdg/hooks/mise_env.lua
+bootstrap_mise install --locked
+bootstrap_mise exec -- sh -ec 'test "$ACKRC" = "$HOME/.config/ack/ackrc"'
 check_env() {
     terminal=$1
     shift
     env -i HOME="$fixture/home" PATH=/usr/bin:/bin XDG_CONFIG_HOME="$fixture/config" \
         TERM="$terminal" \
         XDG_STATE_HOME="$fixture/state" XDG_CACHE_HOME="$fixture/cache" XDG_DATA_HOME="$fixture/data" \
-        MISE_CONFIG_DIR="$root" MISE_TRUSTED_CONFIG_PATHS="$root" MISE_AUTO_INSTALL=false \
+        MISE_CONFIG_DIR="$root" MISE_TRUSTED_CONFIG_PATHS="$root" MISE_AUTO_INSTALL=false MISE_OFFLINE=true \
         "$@" "$(command -v mise)" exec -- sh -ec '
         test "$TERM" = "$1"
         test -z "${HK+x}${HK_PKL_BACKEND+x}${HK_STASH+x}"

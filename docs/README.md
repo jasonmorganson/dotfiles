@@ -69,20 +69,19 @@ uses `~/.local/bin` directly and Mise's built-in `xdg_data_home` for tool bins.
 
 ## XDG defaults
 
-Bootstrap installs the pinned [xdg-shinobi fork](https://tangled.org/jason.morganson.me/xdg-shinobi)
+Bootstrap installs the pinned [xdg-shinobi fork](https://github.com/jasonmorganson/xdg-shinobi/tree/v0.5.0)
 from prebuilt GitHub releases. Run `mise run xdg:audit` to inspect your home.
-After a version bump, run `mise run xdg:generate` and review the diff in
-`conf.d/xdg-generated/mise.toml`. Mise loads this generated fragment directly.
-The `xdg:generate` task calls xdg-shinobi directly from the XDG fragment.
-The Rust CLI validates the mappings and atomically replaces the file with
-`--output`. It exports all 161 mappings without exclusions. npm looks for its
+Mise installs [mise-xdg](https://github.com/jasonmorganson/mise-xdg) from the
+tag pinned in `conf.d/xdg/mise.toml`. Review the mappings before upgrading.
+The plugin sets 161 application paths. npm looks for its
 optional initialization script at `$XDG_CONFIG_HOME/npm/config/npm-init.js`.
-The generator sets Bash completion
+The plugin sets Bash completion
 to `$XDG_CONFIG_HOME/bash-completion/bash_completion` and Python history to
 `$XDG_STATE_HOME/python_history`. Interactive Bash keeps its own history at
 `$XDG_STATE_HOME/bash/history` without exporting `HISTFILE` to child shells.
-The committed TOML resolves custom XDG roots without running the generator
-at shell startup. Existing files stay in place. Review history paths before
+With `tools = true`, Mise runs the plugin after adding tools to PATH. The plugin
+calls `xdg-shinobi --export-env --format json --resolve` and returns no defaults
+until the binary is installed. Existing files stay in place. Review history paths before
 moving old history files into the new locations.
 
 Mise leaves `GNUPGHOME` and `TERMINFO_DIRS` to the caller. If a machine
