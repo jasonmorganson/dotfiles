@@ -60,7 +60,7 @@ env -i \
     /bin/bash -o pipefail -c 'curl -fsSL "$INSTALLER_URL" | sh' </dev/null
 
 test "$(git -C "$HOME/.config/mise" rev-parse HEAD)" = "$(git -C /tmp/source rev-parse HEAD)"
-test -f "$HOME/.config/mise/conf.d/xdg-generated/mise.toml"
+test -f "$HOME/.local/share/mise/plugins/xdg/hooks/mise_env.lua"
 grep -Eq '"ghcr.io"[[:space:]]*:[[:space:]]*"ghcr-login"' "$HOME/.config/docker/config.json"
 for tool in fnox github-max-sixty-worktrunk starship; do
     test -s "$HOME/.local/share/mise/installs/$tool/global/init.nu"
@@ -86,8 +86,6 @@ grep -qx keep "$skills/unmanaged/SKILL.md"
     test "$BASH_COMPLETION_USER_FILE" = "$HOME/.config/bash-completion/bash_completion"
     test "$PYTHON_HISTORY" = "$HOME/.local/state/python_history"
 '
-"$HOME/.local/bin/mise" run xdg:generate
-cmp /tmp/source/conf.d/xdg-generated/mise.toml "$HOME/.config/mise/conf.d/xdg-generated/mise.toml"
 test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
 "$HOME/.local/bin/mise" exec -- sh -ec '
     test "$(command -v fish)" = /home/linuxbrew/.linuxbrew/bin/fish

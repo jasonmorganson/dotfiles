@@ -14,7 +14,7 @@ colors="$(env -i \
     MISE_CONFIG_DIR="$repo_root" \
     MISE_DATA_DIR="$fixture_root/mise-data" \
     MISE_TRUSTED_CONFIG_PATHS="$repo_root" \
-    MISE_AUTO_INSTALL=0 \
+    MISE_AUTO_INSTALL=0 MISE_YES=true \
     "$mise_bin" exec -- printenv LS_COLORS)"
 
 test -n "$colors"
