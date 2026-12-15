@@ -6,11 +6,9 @@ pitchfork = "latest"
 
 [dotfile_groups.pitchfork-shell]
 root = "pitchfork/shell"
-target = "~/.config"
 mode = "copy"
-exclude = ["*"]
 
 [dotfile_groups.pitchfork-shell.entries]
-"~/.config/bash/conf.d/30-pitchfork.bash" = { source = "bash", mode = "copy" }
-"~/.config/zsh/conf.d/30-pitchfork.zsh" = { source = "zsh", mode = "copy" }
-"~/.config/fish/conf.d/30-pitchfork.fish" = { source = "fish", mode = "copy" }
+"~/.config/bash/conf.d/30-pitchfork.bash" = "bash"
+"~/.config/zsh/conf.d/30-pitchfork.zsh" = "zsh"
+"~/.config/fish/conf.d/30-pitchfork.fish" = "fish"

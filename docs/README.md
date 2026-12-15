@@ -162,8 +162,9 @@ Bash, Zsh and Fish load fnox, Pitchfork, Worktrunk and Starship in that order.
 Each application owns a `shell/` directory and a Mise dotfile group. Follow
 the fnox fragment when adding an integration. Bash and Zsh source their
 `conf.d` snippets in filename order. Fish loads its own snippets directly.
-Keep ordering in the deployed names only. Mise starts at 00, fnox at 20,
-Pitchfork at 30, Worktrunk at 40 and Starship at 90.
+Group entries inherit copy mode. Keep ordering in deployed names only.
+Mise starts at 00, Bash history at 10, fnox at 20,
+Pitchfork at 30, Worktrunk at 40, Starship at 90 and Zsh preferences at 99.
 
 Each tool's `postinstall` generates `init.nu` in its install directory.
 `when = "always"` also covers tools already installed before bootstrap.

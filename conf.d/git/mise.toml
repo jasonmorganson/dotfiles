@@ -1,6 +1,3 @@
-[bootstrap.directories]
-"~/.config/git" = { mode = "0755" }
-
 [bootstrap.repos]
 "~/.local/share/mise/repos/gitalias" = { url = "https://github.com/GitAlias/gitalias.git", ref = "main" }
 
@@ -188,12 +185,10 @@ source = "github:max-sixty/worktrunk"
 
 [dotfile_groups.git-shell]
 root = "git/shell"
-target = "~/.config"
 mode = "copy"
-exclude = ["*"]
 
 [dotfile_groups.git-shell.entries]
-"~/.config/bash/conf.d/40-wt.bash" = { source = "bash", mode = "copy" }
-"~/.config/zsh/conf.d/40-wt.zsh" = { source = "zsh", mode = "copy" }
-"~/.config/fish/conf.d/40-wt.fish" = { source = "fish", mode = "copy" }
-"~/.config/nushell/autoload/40-wt.nu" = { source = "nu", mode = "copy" }
+"~/.config/bash/conf.d/40-wt.bash" = "bash"
+"~/.config/zsh/conf.d/40-wt.zsh" = "zsh"
+"~/.config/fish/conf.d/40-wt.fish" = "fish"
+"~/.config/nushell/autoload/40-wt.nu" = "nu"

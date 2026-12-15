@@ -1,10 +1,4 @@
-[bootstrap.directories]
-"~/.config/zsh" = { mode = "0755" }
-
 [dotfiles]
 "~/.config/zsh/rc" = { source = "rc", mode = "copy" }
-"~/.zshrc/local" = { block = '''
-[[ -f "$HOME/.config/zsh/rc" ]] && . "$HOME/.config/zsh/rc"
-[[ -f "$HOME/.config/zsh/preferences.zsh" ]] && . "$HOME/.config/zsh/preferences.zsh"
-''' }
-"~/.config/zsh/preferences.zsh" = { source = "preferences.zsh", mode = "copy" }
+"~/.zshrc/local" = { block = '[[ -f "$HOME/.config/zsh/rc" ]] && . "$HOME/.config/zsh/rc"' }
+"~/.config/zsh/conf.d/99-preferences.zsh" = { source = "preferences.zsh", mode = "copy" }

@@ -1,5 +1,2 @@
-[bootstrap.directories]
-"~/.config/fish/conf.d" = { mode = "0755" }
-
 [dotfiles]
 "~/.config/fish/conf.d/preferences.fish" = { source = "preferences.fish", mode = "copy" }

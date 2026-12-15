@@ -4,12 +4,10 @@ postinstall = { run = 'starship init nu > "$MISE_TOOL_INSTALL_PATH/init.nu"', wh
 
 [dotfile_groups.prompt-shell]
 root = "prompt/shell"
-target = "~/.config"
 mode = "copy"
-exclude = ["*"]
 
 [dotfile_groups.prompt-shell.entries]
-"~/.config/bash/conf.d/90-starship.bash" = { source = "bash", mode = "copy" }
-"~/.config/zsh/conf.d/90-starship.zsh" = { source = "zsh", mode = "copy" }
-"~/.config/fish/conf.d/90-starship.fish" = { source = "fish", mode = "copy" }
-"~/.config/nushell/autoload/90-starship.nu" = { source = "nu", mode = "copy" }
+"~/.config/bash/conf.d/90-starship.bash" = "bash"
+"~/.config/zsh/conf.d/90-starship.zsh" = "zsh"
+"~/.config/fish/conf.d/90-starship.fish" = "fish"
+"~/.config/nushell/autoload/90-starship.nu" = "nu"

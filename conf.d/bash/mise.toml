@@ -1,9 +1,9 @@
 [bootstrap.directories]
 "~/.local/state/bash/sessions" = { mode = "0755" }
-"~/.config/bash" = { mode = "0755" }
 
 [dotfiles]
 "~/.bash_sessions" = { source = "~/.local/state/bash/sessions", mode = "symlink" }
 "~/.config/bash/rc" = { source = "rc", mode = "copy" }
+"~/.config/bash/conf.d/10-history.bash" = { source = "history.bash", mode = "copy" }
 "~/.bash_profile/local" = { block = '[[ -f "$HOME/.bashrc" ]] && . "$HOME/.bashrc"' }
 "~/.bashrc/local" = { block = '[[ -f "$HOME/.config/bash/rc" ]] && . "$HOME/.config/bash/rc"' }

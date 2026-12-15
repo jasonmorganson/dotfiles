@@ -8,12 +8,10 @@ FNOX_AGE_KEY_FILE = "~/.ssh/id_ed25519"
 
 [dotfile_groups.fnox-shell]
 root = "fnox/shell"
-target = "~/.config"
 mode = "copy"
-exclude = ["*"]
 
 [dotfile_groups.fnox-shell.entries]
-"~/.config/bash/conf.d/20-fnox.bash" = { source = "bash", mode = "copy" }
-"~/.config/zsh/conf.d/20-fnox.zsh" = { source = "zsh", mode = "copy" }
-"~/.config/fish/conf.d/20-fnox.fish" = { source = "fish", mode = "copy" }
-"~/.config/nushell/autoload/20-fnox.nu" = { source = "nu", mode = "copy" }
+"~/.config/bash/conf.d/20-fnox.bash" = "bash"
+"~/.config/zsh/conf.d/20-fnox.zsh" = "zsh"
+"~/.config/fish/conf.d/20-fnox.fish" = "fish"
+"~/.config/nushell/autoload/20-fnox.nu" = "nu"
