@@ -2,10 +2,10 @@
 dotfiles = "mise bootstrap --update --yes --prune-dotfiles"
 
 [dotfiles]
-"~/.bash_profile/activate" = { line = 'eval "$(mise activate bash --shims)"', position = "prepend" }
-"~/.bashrc/activate" = { line = 'eval "$(mise activate bash)"', position = "prepend" }
-"~/.zprofile/activate" = { line = 'eval "$(mise activate zsh --shims)"', position = "prepend" }
-"~/.zshrc/activate" = { line = 'eval "$(mise activate zsh)"', position = "prepend" }
+"~/.bash_profile/activate" = { line = 'eval "$("$HOME/.local/bin/mise" activate bash --shims)"', position = "prepend" }
+"~/.bashrc/activate" = { line = 'eval "$("$HOME/.local/bin/mise" activate bash)"', position = "prepend" }
+"~/.zprofile/activate" = { line = 'eval "$("$HOME/.local/bin/mise" activate zsh --shims)"', position = "prepend" }
+"~/.zshrc/activate" = { line = 'eval "$("$HOME/.local/bin/mise" activate zsh)"', position = "prepend" }
 "~/.config/fish/conf.d/00-mise.fish" = { source = "00-mise.fish", mode = "copy" }
 "~/.config/nushell/env.nu" = { source = "env.nu", mode = "copy" }
 

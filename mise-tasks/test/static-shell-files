@@ -46,10 +46,6 @@ if grep -Fq '[bootstrap.mise_shell_activate]' "$repo_root/conf.d/git/mise.toml";
     echo "shell activation must be explicitly ordered through dotfiles" >&2
     exit 1
 fi
-grep -Fq '"~/.bash_profile/activate" = { line = '\''eval "$(mise activate bash --shims)"'\'', position = "prepend" }' "$repo_root/conf.d/mise/mise.toml" || exit 1
-grep -Fq '"~/.bashrc/activate" = { line = '\''eval "$(mise activate bash)"'\'', position = "prepend" }' "$repo_root/conf.d/mise/mise.toml" || exit 1
-grep -Fq '"~/.zprofile/activate" = { line = '\''eval "$(mise activate zsh --shims)"'\'', position = "prepend" }' "$repo_root/conf.d/mise/mise.toml" || exit 1
-grep -Fq '"~/.zshrc/activate" = { line = '\''eval "$(mise activate zsh)"'\'', position = "prepend" }' "$repo_root/conf.d/mise/mise.toml" || exit 1
 if grep -Eq 'activate nu|starship init nu|fnox activate nu|wt config shell init nu|env\.nu|config\.nu' "$github"; then
     echo "GitHub refresh must not generate Nushell integration" >&2
     exit 1

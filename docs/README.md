@@ -151,6 +151,11 @@ to the user's pnpm setup.
 
 ## Shell startup
 
+All four shells start Mise directly from `~/.local/bin/mise`. On an existing
+installation, remove the old `eval "$(mise activate …)"` lines from
+`.bash_profile`, `.bashrc`, `.zprofile` and `.zshrc` once their user-local
+replacements are present. Mise adds the new lines alongside the old ones.
+
 The Mise fragment installs login shims for Bash and Zsh, interactive activation
 for both shells, the first Fish snippet and Nushell's environment file.
 Bash, Zsh and Fish load fnox, Pitchfork, Worktrunk and Starship in that order.

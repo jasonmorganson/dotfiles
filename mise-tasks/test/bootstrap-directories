@@ -24,12 +24,25 @@ mv "$fixture_root/files.toml" "$git_config"
 docker="$fixture_root/home/.config/docker/config.json"
 mkdir -p "$(dirname "$docker")"
 echo '{"auths":{"example.org":{}},"currentContext":"desktop","credHelpers":{"example.org":"other","ghcr.io":"old"}}' >"$docker"
+mkdir bin
+cat >bin/initializer <<'SCRIPT'
+#!/bin/sh
+echo "${0##*/} $*" >> "$TRACE"
+case "$*" in *" nu") echo "# ${0##*/}" ;; esac
+SCRIPT
+chmod +x bin/initializer
+mkdir -p home/.local/bin
+ln -s "$fixture_root/bin/initializer" home/.local/bin/mise
+for tool in fnox pitchfork wt starship; do
+    ln -s initializer "bin/$tool"
+done
+
 apply_files() {
     env -i \
         HOME="$fixture_root/home" \
         PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
         MISE_CONFIG_DIR="$fixture_root/config" \
-        MISE_DATA_DIR="$fixture_root/data" \
+        TRACE="$fixture_root/trace" MISE_DATA_DIR="$fixture_root/data" \
         MISE_TRUSTED_CONFIG_PATHS="$fixture_root/config" \
         "$mise_bin" bootstrap --only files,dotfiles --yes --prune-dotfiles </dev/null
 }
@@ -66,15 +79,7 @@ test "$(cat "$fixture_root/home/.codex/sentinel")" = "preserve me"
 echo "Directory bootstrap preserves the Codex symlink"
 
 # Exercise the installed entry points after two bootstraps. Each initializer
-mkdir bin
-cat >bin/initializer <<'SCRIPT'
-#!/bin/sh
-echo "${0##*/} $*" >> "$TRACE"
-SCRIPT
-chmod +x bin/initializer
-for tool in mise fnox pitchfork wt starship; do
-    ln -s initializer "bin/$tool"
-done
+# records its invocation and returns a valid empty script to the shell.
 
 check_startup() {
     shell=$1

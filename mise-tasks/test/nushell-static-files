@@ -18,7 +18,7 @@ ln -s "$stub" "$HOME/.local/bin/mise"
 export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
 mkdir -p "$HOME/Library/Application Support"
 ln -s "$config" "$HOME/Library/Application Support/nushell"
-export PATH="$HOME/.local/bin":/usr/bin:/bin NU_FIXTURE_VERSION=one
+export PATH=/usr/bin:/bin NU_FIXTURE_VERSION=one
 run_nu() {
     : >"$NU_TRACE"
     "$nu" -il --no-history -e '

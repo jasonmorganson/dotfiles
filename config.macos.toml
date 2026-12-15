@@ -5,17 +5,6 @@ elevate_with = "/usr/bin/sudo"
 [bootstrap.macos]
 command_line_tools = true
 
-[bootstrap.files."/usr/local/bin/mise"]
-content = """
-#!/bin/sh
-exec "{{ env.HOME }}/.local/bin/mise" "$@"
-"""
-template = true
-owner = "root"
-group = "wheel"
-mode = "0755"
-replace = true
-
 [bootstrap.files."/etc/pam.d/sudo_local"]
 content = """
 # sudo_local: local config file which survives system update and is included for sudo
