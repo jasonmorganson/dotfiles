@@ -67,6 +67,8 @@ for folder in bash fish git nushell pitchfork readline ssh zsh; do
     for source in "$repo_root/conf.d/$folder/"*; do
         case "$source" in
             */mise.toml|*/shell|*/tasks|*/autoload) continue ;;
+            */git/includes) test -s home/.config/git/includes; continue ;;
+            */git/profiles) cmp "$source/local" home/.config/git/local; cmp "$source/codespaces" home/.config/git/codespaces; continue ;;
             */history.bash) cmp "$source" home/.config/bash/conf.d/10-history.bash; continue ;;
             */preferences.zsh) cmp "$source" home/.config/zsh/conf.d/99-preferences.zsh; continue ;;
             */fish/*) target=".config/fish/conf.d" ;;
@@ -78,6 +80,10 @@ for folder in bash fish git nushell pitchfork readline ssh zsh; do
 done
 cmp "$repo_root/conf.d/nushell/autoload/preferences.nu" "$fixture_root/home/.config/nushell/autoload/preferences.nu"
 cmp "$repo_root/conf.d/shell/hushlogin" "$fixture_root/home/.hushlogin"
+test "$(git config --file home/.config/git/includes include.path)" = "$fixture_root/data/repos/gitalias/gitalias.txt"
+test "$(git config --file home/.config/git/includes --get-all "includeIf.gitdir:~/.path")" = "$fixture_root/home/.config/git/local
+$fixture_root/home/.config/git/user"
+test home/.bash_sessions -ef home/.local/state/bash/sessions
 
 test ! -e "$fixture_root/home/.local/state/python"
 test -L "$fixture_root/home/.codex"

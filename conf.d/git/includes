@@ -1,0 +1,9 @@
+[include]
+    path = {{ (env.MISE_DATA_DIR | default(value=xdg_data_home ~ '/mise') ~ '/repos/gitalias/gitalias.txt') | json_encode }}
+
+[includeIf "gitdir:~/"]
+    path = {{ (xdg_config_home ~ '/git/local') | json_encode }}
+    path = {{ (xdg_config_home ~ '/git/user') | json_encode }}
+
+[includeIf "gitdir:/workspace/"]
+    path = {{ (xdg_config_home ~ '/git/codespaces') | json_encode }}

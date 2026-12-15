@@ -13,7 +13,7 @@ for shell_file in \
     [ -s "$shell_file" ] || { echo "missing static shell source: $shell_file" >&2; exit 1; }
 done
 
-git_local="$repo_root/conf.d/git/local"
+git_local="$repo_root/conf.d/git/profiles/local"
 grep -Fq 'signingKey = ~/.ssh/id_ed25519.pub' "$git_local" ||
     { echo "SSH signing key must be static Git configuration" >&2; exit 1; }
 github_ssh="$repo_root/conf.d/ssh/github.conf"

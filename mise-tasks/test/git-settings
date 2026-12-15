@@ -13,6 +13,15 @@ export MISE_GLOBAL_CONFIG_FILE="$MISE_CONFIG_DIR/config.toml"
 mkdir -p "$MISE_CONFIG_DIR/conf.d"
 cp "$root/config.toml" "$MISE_GLOBAL_CONFIG_FILE"
 cp -R "$root/conf.d/git" "$MISE_CONFIG_DIR/conf.d/"
+export HOME="$fixture/home" XDG_CONFIG_HOME="$fixture/config with spaces"
+export XDG_STATE_HOME="$HOME/.local/state" XDG_DATA_HOME="$HOME/.local/share" XDG_CACHE_HOME="$HOME/.cache"
+export MISE_CACHE_DIR="$fixture/cache"
+export MISE_DATA_DIR="$fixture/mise data"
+mkdir -p "$HOME" "$MISE_DATA_DIR/repos/gitalias"
+cp -R "$root/conf.d/shell" "$MISE_CONFIG_DIR/conf.d/"
+mise --no-hooks dot apply
+git config --file "$MISE_DATA_DIR/repos/gitalias/gitalias.txt" alias.fixture-status status
+git config --file "$XDG_CONFIG_HOME/git/user" user.name "Local Fixture"
 
 for scenario in fresh existing; do
     export GIT_CONFIG_GLOBAL="$fixture/$scenario"
@@ -41,10 +50,8 @@ for scenario in fresh existing; do
         test "$(git config --global color.ui)" = never
         test "$(git config --global push.default)" = current
     fi
-    test "$(git config --global --get-all include.path)" = '~/.local/share/mise/repos/gitalias/gitalias.txt'
-    test "$(git config --global --get-all 'includeIf.gitdir:~/.path')" = '~/.config/git/local
-~/.config/git/user'
-    test "$(git config --global --get-all 'includeIf.gitdir:/workspace/.path')" = '~/.config/git/codespaces'
+    test "$(git config --global --get-all include.path)" = "~/.config/git/includes"
+    if git config --global --get-regexp "^includeif\."; then exit 1; fi
     if [ "$scenario" = existing ]; then
         test "$(git config --global hook.hk-pre-commit.event)" = pre-commit
         test "$(git config --global alias.local)" = status
@@ -57,17 +64,14 @@ done
 
 # Map both Git directory conditions into the fixture without touching real profiles.
 export GIT_CONFIG_GLOBAL="$fixture/profiles"
-mkdir -p repos/gitalias
-git config --file repos/gitalias/gitalias.txt alias.fixture-status status
-sed -e "s|~/.local/share/mise/repos/|$fixture/repos/|g" \
-    -e "s|gitdir:~/|gitdir:$fixture/local/|g" \
-    -e "s|gitdir:/workspace/|gitdir:$fixture/workspace/|g" \
-    -e "s|~/.config/git/|$fixture/profiles.d/|g" fresh > "$GIT_CONFIG_GLOBAL"
-mkdir profiles.d
-cp "$root/conf.d/git/local" "$root/conf.d/git/codespaces" profiles.d/
+cp fresh "$GIT_CONFIG_GLOBAL"
+sed -e "s|gitdir:~/|gitdir:$fixture/local/|g" \
+    -e "s|gitdir:/workspace/|gitdir:$fixture/workspace/|g" "$HOME/.config/git/includes" > mapped
+mv mapped "$HOME/.config/git/includes"
 git init -q local
 git init -q workspace
 git -C local fixture-status --porcelain >/dev/null
+test "$(git -C local config user.name)" = "Local Fixture"
 test "$(git -C local config gpg.ssh.allowedSignersFile)" = '~/.ssh/allowed_signers'
 test "$(git -C local config gpg.format)" = ssh
 test "$(git -C local config user.signingKey)" = '~/.ssh/id_ed25519.pub'
@@ -77,18 +81,17 @@ test "$(git -C workspace config gpg.program)" = /.codespaces/bin/gh-gpgsign
 test "$(git -C workspace config credential.helper)" = /.codespaces/bin/gitcredential_github.sh
 
 # Verify the CLI invocation offline. The fresh install checks the live templates.
-export HOME="$fixture/home"
-mkdir -p bin "$HOME/.config/git"
+mkdir -p bin
 cat > bin/gitnr <<'EOF'
 #!/bin/sh
 set -eu
 test "$#" -eq 9
 test "$1 $2 $3 $4 $5 $6 $7" = "create ghg:mise ghg:macOS ghg:Linux tt:dotenv tt:direnv tt:vim"
 test "$8" = "--file"
-test "$9" = "$HOME/.config/git/ignore"
+test "$9" = "$XDG_CONFIG_HOME/git/ignore"
 touch "$9"
 EOF
 chmod +x bin/gitnr
-PATH="$fixture/bin:$PATH" MISE_DATA_DIR="$fixture/data" MISE_AUTO_INSTALL=false MISE_OFFLINE=true \
+PATH="$fixture/bin:$PATH" MISE_AUTO_INSTALL=false MISE_OFFLINE=true \
     mise run git:generate-ignore
-test -f "$HOME/.config/git/ignore"
+test -f "$XDG_CONFIG_HOME/git/ignore"

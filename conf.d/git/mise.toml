@@ -1,17 +1,23 @@
 [bootstrap.repos]
-"~/.local/share/mise/repos/gitalias" = { url = "https://github.com/GitAlias/gitalias.git", ref = "main" }
+"{{ env.MISE_DATA_DIR | default(value=xdg_data_home ~ '/mise') }}/repos/gitalias" = { url = "https://github.com/GitAlias/gitalias.git", ref = "main" }
 
 [bootstrap.packages]
 "brew:git" = "latest"
 
+[dotfile_groups.git-profiles]
+root = "git/profiles"
+target = "{{ xdg_config_home }}/git"
+mode = "copy"
+
+# Git settings are literal. Render paths in one included file instead.
 [dotfiles]
-"~/.config/git/local" = { source = "local", mode = "copy" }
-"~/.config/git/codespaces" = { source = "codespaces", mode = "copy" }
+"~/.config/git/includes" = { source = "includes", mode = "template" }
 
 [bootstrap.settings.git]
-include.path = ["~/.local/share/mise/repos/gitalias/gitalias.txt"]
-includeIf."gitdir:~/".path = ["~/.config/git/local", "~/.config/git/user"]
-includeIf."gitdir:/workspace/".path = ["~/.config/git/codespaces"]
+include.path = ["~/.config/git/includes"]
+# Retire the previous conditional includes on existing installations.
+includeIf."gitdir:~/".path = []
+includeIf."gitdir:/workspace/".path = []
 gpg.ssh.allowedSignersFile = "~/.ssh/allowed_signers"
 
 [bootstrap.settings.git.absorb]
@@ -164,7 +170,7 @@ g = "git"
 
 [tasks."git:generate-ignore"]
 description = "Generate the global Git ignore file from gitnr templates."
-run = 'gitnr create ghg:mise ghg:macOS ghg:Linux tt:dotenv tt:direnv tt:vim --file "$HOME/.config/git/ignore"'
+run = 'gitnr create ghg:mise ghg:macOS ghg:Linux tt:dotenv tt:direnv tt:vim --file "${XDG_CONFIG_HOME:-$HOME/.config}/git/ignore"'
 
 [bootstrap.hooks.post-tools]
 description = "Install global Git hooks with hk"

@@ -141,15 +141,22 @@ Use `mise bootstrap --dry-run` to inspect pending changes. Mise merges
 only `credHelpers["ghcr.io"]` into `~/.config/docker/config.json`.
 Docker retains its registry logins, other helpers and current context.
 Mise sets `DOCKER_CONFIG` to the XDG directory and leaves `~/.docker` untouched.
+Mise 2026.12.7 requires a literal target for JSON merges. With a custom
+`XDG_CONFIG_HOME`, the merge still targets `~/.config/docker/config.json`.
+The custom Docker directory remains untouched.
 
 Bootstrap requires mise v2026.12.7 or newer. On macOS, it installs the Xcode
 Command Line Tools before packages when they are missing; this may require sudo.
 Preview Git settings changes
-with `mise bootstrap settings apply git --dry-run`. Bootstrap replaces the full
-`include.path` list and the conditional lists for `~/` and `/workspace/`. Keep
-additional includes in the corresponding arrays in `conf.d/git/mise.toml`.
+with `mise bootstrap settings apply git --dry-run`.
+Git reads `~/.config/git/includes`, a Mise template that points to GitAlias
+under the Mise data directory and profiles under `$XDG_CONFIG_HOME/git`.
+Bootstrap replaces the global include list and clears the previous conditional
+lists for `~/` and `/workspace/`. Keep additional profile includes in
+`conf.d/git/includes`. Reapply dotfiles after changing the configuration or
+data root. Existing identity files stay in place.
 
-Bootstrap generates `~/.config/git/ignore` with gitnr using GitHub’s global
+Bootstrap generates `$XDG_CONFIG_HOME/git/ignore` with gitnr using GitHub’s global
 `mise`, `macOS`, and `Linux` templates and Toptal’s `dotenv`, `direnv`, and
 `vim` templates. Run `mise run git:generate-ignore` to refresh it. Add project-specific
 rules for files such as `.env.local`, credentials, dependency directories, and
@@ -202,6 +209,9 @@ the fnox fragment when adding an integration. Bash and Zsh source their
 Group entries inherit copy mode. Keep ordering in deployed names only.
 Mise starts at 00, Bash history at 10, fnox at 20,
 Pitchfork at 30, Worktrunk at 40, Starship at 90 and Zsh preferences at 99.
+Bash history follows `XDG_STATE_HOME`. The macOS `~/.bash_sessions` link
+keeps its fixed `~/.local/state/bash/sessions` destination because Mise
+does not render templates in symlink sources.
 
 Each tool's `postinstall` generates `init.nu` in its install directory.
 `when = "always"` also covers tools already installed before bootstrap.
