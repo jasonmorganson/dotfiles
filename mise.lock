@@ -647,6 +647,39 @@ url = "https://github.com/jdx/hk/releases/download/v2.16.0/hk-x86_64-pc-windows-
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
+[[tools.node]]
+version = "24.24.0"
+backend = "core:node"
+specifiers = ["24"]
+
+[tools.node."platforms.linux-arm64"]
+checksum = "sha256:b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.gz"
+
+[tools.node."platforms.linux-arm64-musl"]
+checksum = "sha256:95cdad33dd2b3747250d46ff0e043c08be465099690a7d5ce82d077662931049"
+url = "https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-arm64-musl.tar.gz"
+
+[tools.node."platforms.linux-x64"]
+checksum = "sha256:dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz"
+
+[tools.node."platforms.linux-x64-musl"]
+checksum = "sha256:88493a09f6c2e5c1d9606b96a8920c09645cef911c90c3a09ef37c9613d3d3f0"
+url = "https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64-musl.tar.gz"
+
+[tools.node."platforms.macos-arm64"]
+checksum = "sha256:a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz"
+
+[tools.node."platforms.macos-x64"]
+checksum = "sha256:584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz"
+
+[tools.node."platforms.windows-x64"]
+checksum = "sha256:97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
+url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip"
+
 [[tools.pitchfork]]
 version = "2.38.0"
 backend = "packslip:github.com/jdx/pitchfork"
@@ -680,6 +713,46 @@ checksum = "sha256:8e147fcac7a3f1fe069f0587fb05a1bf528d18b6af63d6462f5caf95c4c85
 url = "https://github.com/jdx/pitchfork/releases/download/v2.38.0/pitchfork-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
 repository_ids = { repository = "899500793" }
+
+[[tools.pnpm]]
+version = "9.0.0"
+backend = "aqua:pnpm/pnpm"
+specifiers = ["9.0.0"]
+
+[tools.pnpm."platforms.linux-arm64"]
+checksum = "sha256:2298c0dc6d1e5ba8c139af67aacb904c6200305eb329f441ed3cbc0f0176adde"
+url = "https://github.com/pnpm/pnpm/releases/download/v9.0.0/pnpm-linux-arm64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/162379606"
+
+[tools.pnpm."platforms.linux-arm64-musl"]
+checksum = "sha256:2298c0dc6d1e5ba8c139af67aacb904c6200305eb329f441ed3cbc0f0176adde"
+url = "https://github.com/pnpm/pnpm/releases/download/v9.0.0/pnpm-linux-arm64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/162379606"
+
+[tools.pnpm."platforms.linux-x64"]
+checksum = "sha256:cfd761b707a6afa2ba615b97ef2bd70310c727bf3cb2ddb8375ac8bcb1abea27"
+url = "https://github.com/pnpm/pnpm/releases/download/v9.0.0/pnpm-linux-x64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/162379600"
+
+[tools.pnpm."platforms.linux-x64-musl"]
+checksum = "sha256:cfd761b707a6afa2ba615b97ef2bd70310c727bf3cb2ddb8375ac8bcb1abea27"
+url = "https://github.com/pnpm/pnpm/releases/download/v9.0.0/pnpm-linux-x64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/162379600"
+
+[tools.pnpm."platforms.macos-arm64"]
+checksum = "sha256:6ab34aa789d9c123ea14833ff778e226e708f33ff15db2bc4a62edc2abfaca69"
+url = "https://github.com/pnpm/pnpm/releases/download/v9.0.0/pnpm-macos-arm64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/162379601"
+
+[tools.pnpm."platforms.macos-x64"]
+checksum = "sha256:f35498b6f24fdd53087f4ad9357738b22210bab00254748de3f0e7608b2d106f"
+url = "https://github.com/pnpm/pnpm/releases/download/v9.0.0/pnpm-macos-x64"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/162379603"
+
+[tools.pnpm."platforms.windows-x64"]
+checksum = "sha256:d7fb7af70393c552305d645e6959bfcb0cab3488c55eae4b880adb03e82e57c4"
+url = "https://github.com/pnpm/pnpm/releases/download/v9.0.0/pnpm-win-x64.exe"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/162379607"
 
 [[tools.starship]]
 version = "1.26.0"

@@ -89,6 +89,12 @@ grep -qx keep "$skills/unmanaged/SKILL.md"
 test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
 "$HOME/.local/bin/mise" exec -- sh -ec '
     test "$(command -v fish)" = /home/linuxbrew/.linuxbrew/bin/fish
+    for tool in node npm pnpm; do
+        test "$(command -v "$tool")" = "$("$HOME/.local/bin/mise" which "$tool")"
+    done
+    node --version | grep -E "^v24[.]"
+    test "$(pnpm --version)" = 9.0.0
+    npm --version
     case "$PATH" in *Postgres.app*|*orbstack*|*/opt/homebrew/*|*/pnpm/bin:*) exit 1 ;; esac
 '
 "$HOME/.local/bin/mise" exec -- sh -ec 'test -n "$LS_COLORS"; vivid --version'

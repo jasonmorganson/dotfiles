@@ -190,8 +190,12 @@ The shared PATH puts `~/.local/bin` first among user directories. Go, Cargo
 and npm bins follow Mise-managed tools, in that order.
 Mise loads the platform files in `conf.d/path/` through `auto_env`. Linux
 adds Linuxbrew. macOS prioritizes Postgres.app 18 and adds Homebrew and
-OrbStack after managed tools. The global config leaves pnpm bin selection
-to the user's pnpm setup.
+OrbStack after managed tools.
+
+Every bootstrap installs Node.js 24 (including npm) and pnpm 9.0.0 through
+Mise. The lockfile pins the resolved versions. The shared PATH leaves
+pnpm's global package directory alone. Machine-specific CLIs such as Vercel
+and Hill Climb stay in local configuration.
 
 ## Shell startup
 
