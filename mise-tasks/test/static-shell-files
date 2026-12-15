@@ -3,7 +3,6 @@
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-github="$repo_root/conf.d/git/gh-refresh-identity/gh-refresh-identity"
 
 for shell_file in \
     "$repo_root/conf.d/bash/rc" \
@@ -14,16 +13,9 @@ for shell_file in \
     [ -s "$shell_file" ] || { echo "missing static shell source: $shell_file" >&2; exit 1; }
 done
 
-[ -x "$github" ] ||
-    { echo "GitHub refresh extension must be executable" >&2; exit 1; }
-
 git_local="$repo_root/conf.d/git/local"
 grep -Fq 'signingKey = ~/.ssh/id_ed25519.pub' "$git_local" ||
     { echo "SSH signing key must be static Git configuration" >&2; exit 1; }
-if grep -Fq 'signingkey = ~/.ssh/id_ed25519.pub' "$github"; then
-    echo "GitHub refresh must not generate the static SSH signing key" >&2
-    exit 1
-fi
 github_ssh="$repo_root/conf.d/ssh/github.conf"
 github_known_hosts="$repo_root/conf.d/ssh/known_hosts"
 grep -Fq 'Include ~/.config/ssh/*.conf' "$repo_root/conf.d/ssh/config" ||
@@ -42,14 +34,6 @@ grep -Fq '[bootstrap.hooks.post-dotfiles]' "$repo_root/conf.d/git/mise.toml" ||
     { echo "GitHub refresh must run after dotfiles apply" >&2; exit 1; }
 if grep -Fq '[bootstrap.mise_shell_activate]' "$repo_root/conf.d/git/mise.toml"; then
     echo "shell activation must be explicitly ordered through dotfiles" >&2
-    exit 1
-fi
-if grep -Eq 'activate nu|starship init nu|fnox activate nu|wt config shell init nu|env\.nu|config\.nu' "$github"; then
-    echo "GitHub refresh must not generate Nushell integration" >&2
-    exit 1
-fi
-if grep -Eq '\b(curl|jaq|ssh-keyscan|authorized_keys)\b' "$github"; then
-    echo "GitHub refresh must use gh and tracked SSH host keys" >&2
     exit 1
 fi
 

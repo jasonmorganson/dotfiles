@@ -1,157 +1,19 @@
 #!/bin/sh
-#MISE description="Verify isolated dynamic bootstrap behavior with and without a GitHub user."
+#MISE description="Verify bootstrap installs the GitHub extension before refreshing identity."
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-github="$repo_root/conf.d/git/gh-refresh-identity/gh-refresh-identity"
-fixture_home="$(mktemp -d)"
-trap 'rm -rf "$fixture_home"' EXIT
-
-mkdir -p "$fixture_home/bin" "$fixture_home/.config/git" "$fixture_home/.ssh"
-cat >"$fixture_home/bin/gh" <<'GH'
-#!/bin/sh
-set -eu
-if [ "$1" != api ]; then exec "$REAL_GH" "$@"; fi
-shift
-if [ "$1" = --paginate ]; then
-    shift
-    paginated=yes
-fi
-printf '%s\n' "$1" >>"$HOME/api-calls"
-test "$2" = --jq
-case "$1" in
-    user|users/Fixture-User)
-        case "${FIXTURE_PROFILE:-user}" in
-            unauthenticated) exit 4 ;;
-            failed) exit 22 ;;
-            bot) response='{"type":"Bot","login":"fixture-bot","id":8}' ;;
-            missing) response='{"type":"User","login":"fixture-user","id":7,"name":null}' ;;
-            user) response='{"type":"User","login":"fixture-user","id":7,"name":"Fixture \"Test\" User"}' ;;
-        esac
-        ;;
-    users/fixture-user/ssh_signing_keys)
-        test "${paginated:-}" = yes
-        if read -r unexpected; then
-            echo "Signing-key lookup consumed profile input" >&2
-            exit 1
-        fi
-        case "${FIXTURE_SIGNERS:-present}" in
-            failed) exit 23 ;;
-            empty) response='[]' ;;
-            present) response='[
-                {"key":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixture fixture@example"},
-                {"key":"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISecond second@example"}
-            ]' ;;
-        esac
-        ;;
-    *) exit 1 ;;
-esac
-printf '%s\n' "$response" | jq -r "$3"
-
-GH
-chmod +x "$fixture_home/bin/gh"
-
-HOME="$fixture_home"
-export HOME
-export XDG_CONFIG_HOME="$HOME/config with spaces"
-printf '%s\n' 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExisting existing@example' >"$HOME/.ssh/authorized_keys"
-REAL_GH=$(command -v gh)
-export REAL_GH XDG_DATA_HOME="$HOME/data" GH_CONFIG_DIR="$HOME/gh-config"
-export GH_NO_UPDATE_NOTIFIER=1 GH_NO_EXTENSION_UPDATE_NOTIFIER=1
-PATH="$HOME/bin:$PATH"
-export PATH
-
-identity="$XDG_CONFIG_HOME/git/user"
-signers="$HOME/.ssh/allowed_signers"
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+cd "$fixture"
+export HOME="$fixture" MISE_CONFIG_DIR="$fixture/mise" MISE_STATE_DIR="$fixture/state" MISE_TRUSTED_CONFIG_PATHS="$fixture"
 unset GITHUB_USER
-for profile in unauthenticated bot; do
-    FIXTURE_PROFILE="$profile" "$github" >"$HOME/message"
-    grep -Fq 'GitHub identity unavailable' "$HOME/message"
-    test ! -e "$identity"
-    test ! -e "$signers"
-done
-
-: >"$HOME/api-calls"
-"$github" >"$HOME/message"
-grep -Fxq 'Git identity refreshed for fixture-user' "$HOME/message"
-printf '%s\n' user users/fixture-user/ssh_signing_keys >"$HOME/expected-api-calls"
-cmp "$HOME/expected-api-calls" "$HOME/api-calls"
-test "$(git config --file "$identity" --get user.name)" = 'Fixture "Test" User'
-test "$(git config --file "$identity" --get user.email)" = '7+fixture-user@users.noreply.github.com'
-if git config --file "$identity" --get user.signingkey; then
-    echo "bootstrap must not write static signing configuration" >&2
-    exit 1
-fi
-printf '%s\n' 'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFixture fixture@example' \
-    'fixture-user ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISecond second@example' >"$HOME/expected-signers"
-cmp "$HOME/expected-signers" "$signers"
-
-: >"$HOME/api-calls"
-export GITHUB_USER=Fixture-User
-FIXTURE_PROFILE=missing "$github"
-printf '%s\n' users/Fixture-User users/fixture-user/ssh_signing_keys >"$HOME/expected-api-calls"
-cmp "$HOME/expected-api-calls" "$HOME/api-calls"
-test "$(git config --file "$identity" --get user.name)" = fixture-user
-cp "$identity" "$HOME/expected-identity"
-
-for failure in profile signers; do
-    status=0
-    case "$failure" in
-    profile)
-        FIXTURE_PROFILE=failed "$github" || status=$?
-        test "$status" = 22
-        ;;
-    signers)
-        FIXTURE_SIGNERS=failed "$github" || status=$?
-        test "$status" = 23
-        ;;
-    esac
-    cmp "$HOME/expected-identity" "$identity"
-    cmp "$HOME/expected-signers" "$signers"
-done
-
-FIXTURE_SIGNERS=empty "$github"
-test -f "$HOME/.ssh/allowed_signers"
-test ! -s "$HOME/.ssh/allowed_signers"
-grep -Fq 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExisting' "$HOME/.ssh/authorized_keys" ||
-    {
-        echo "GitHub refresh must not manage authorized keys" >&2; exit 1
-    }
-# Exercise real gh registration and dispatch while keeping API calls offline.
-installed="$XDG_DATA_HOME/gh/extensions/gh-refresh-identity"
-unset GITHUB_USER
-export MISE_CONFIG_DIR="$HOME/mise" MISE_STATE_DIR="$HOME/state" MISE_TRUSTED_CONFIG_PATHS="$HOME"
-mkdir -p "$MISE_CONFIG_DIR/conf.d/git"
-cp -R "$repo_root/conf.d/git/gh-refresh-identity" "$MISE_CONFIG_DIR/conf.d/git/"
-sed -n '/^\[bootstrap.hooks.post-dotfiles\]/,/^$/p' "$repo_root/conf.d/git/mise.toml" >"$MISE_CONFIG_DIR/config.toml"
+mkdir bin mise
+printf '%s\n' '#!/bin/sh' 'echo "$*" >>"$HOME/calls"' >bin/gh
+chmod +x bin/gh
+sed -n '/^\[bootstrap.hooks.post-dotfiles\]/,/^$/p' "$repo_root/conf.d/git/mise.toml" >mise/config.toml
 echo '[tasks."git:generate-ignore"]
-run = "true"' >>"$MISE_CONFIG_DIR/config.toml"
-bootstrap_git() (cd "$HOME" && mise bootstrap --only dotfiles --yes)
-(export FIXTURE_PROFILE=unauthenticated; bootstrap_git)
-bootstrap_git
-test -L "$installed"
-gh refresh-identity --help | grep -Fq 'allowed_signers'
-: >"$HOME/api-calls"
-GITHUB_USER=ignored gh refresh-identity --user Fixture-User
-cmp "$HOME/expected-api-calls" "$HOME/api-calls"
-cmp "$HOME/expected-signers" "$signers"
-for arg in --unknown --user; do
-    status=0
-    gh refresh-identity "$arg" 2>/dev/null || status=$?
-    test "$status" = 2
-done
-
-cp "$identity" "$HOME/expected-identity"
-printf '#!/bin/sh\nexit 1\n' >"$HOME/bin/awk"
-chmod +x "$HOME/bin/awk"
-if FIXTURE_PROFILE=missing "$github"; then exit 1; fi
-cmp "$HOME/expected-identity" "$identity"
-cmp "$HOME/expected-signers" "$signers"
-rm "$HOME/bin/awk"
-
-unlink "$installed"
-mkdir "$HOME/other"
-ln -s "$HOME/other" "$installed"
-if bootstrap_git 2>/dev/null; then exit 1; fi
-test "$(readlink "$installed")" = "$HOME/other"
-echo "GitHub refresh fixtures passed"
+run = "true"' >>mise/config.toml
+PATH="$fixture/bin:$PATH" mise bootstrap --only dotfiles --yes
+grep -Eq '^extension install [^/]+/gh-refresh-identity$' calls
+test "$(tail -1 calls)" = refresh-identity

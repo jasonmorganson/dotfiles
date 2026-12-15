@@ -4,7 +4,6 @@ set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
 dotfiles="$repo_root/conf.d/zsh/mise.toml"
-github="$repo_root/conf.d/git/gh-refresh-identity/gh-refresh-identity"
 bootstrap_config="$repo_root/conf.d/git/mise.toml"
 path_config="$repo_root/conf.d/path/mise.toml"
 aliases_config="$repo_root/conf.d/mise/mise.toml"
@@ -18,20 +17,12 @@ if grep -Fq '"~/.config/zsh/.zshrc"' "$dotfiles"; then
     exit 1
 fi
 
-if grep -Fq 'render_shell()' "$github" || grep -Fq '> "$HOME/.config/zsh/rc"' "$github"; then
-    echo "GitHub refresh must not generate POSIX shell integration files" >&2
-    exit 1
-fi
 grep -Fq '"brew:git" = "latest"' "$repo_root/conf.d/git/mise.toml" ||
     { echo "mise must declaratively manage Git through its Homebrew integration" >&2; exit 1; }
 grep -Fxq 'run = "mise exec -- hk install --global --mise"' "$bootstrap_config" ||
     { echo "hk setup must use the documented mise command" >&2; exit 1; }
 grep -Fxq 'activate_aggressive = true' "$mise_config" ||
     { echo "mise tools must take precedence over inherited paths" >&2; exit 1; }
-if grep -Eq 'git_is_modern|brew install git|hk install --global --mise' "$github"; then
-    echo "GitHub refresh must not manage Git or hk" >&2
-    exit 1
-fi
 grep -Fq 'hk = "latest"' "$repo_root/conf.d/git/mise.toml" ||
     { echo "mise must manage hk" >&2; exit 1; }
 grep -Fq 'min_version = "2026.12.7"' "$mise_config" ||
@@ -43,10 +34,6 @@ if grep -Eq '^bootstrap[[:space:]]*=' "$repo_root"/conf.d/*/mise.toml; then
     exit 1
 fi
 
-if grep -Eq 'launchctl|mise env' "$github"; then
-    echo "GitHub refresh must not publish mise environment to the macOS GUI session" >&2
-    exit 1
-fi
 
 if grep -Fq 'node = "node --experimental-transform-types"' "$repo_root"/conf.d/*/mise.toml; then
     echo "node must not be wrapped by a shell alias" >&2

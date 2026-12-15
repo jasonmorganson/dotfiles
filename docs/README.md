@@ -104,8 +104,9 @@ any local edits and review host-specific overrides separately.
 ## Portability boundary
 
 The adopted mise runtime—root configuration, `conf.d/`, `mise-tasks/`,
-and `mise.lock`—contains no personal-identity defaults. The xdg-shinobi
-owner identifies the public dependency. The local GitHub CLI extension derives Git identity and signing
+and `mise.lock`—contains no personal-identity defaults. Repository owners identify public
+dependencies. The [gh-refresh-identity extension](https://github.com/jasonmorganson/gh-refresh-identity)
+derives Git identity and signing
 keys from the authenticated `gh` user when available. Run
 `gh refresh-identity` after signing in to refresh both. Use
 `gh refresh-identity --user LOGIN` to override `GITHUB_USER` and the signed-in
@@ -113,8 +114,9 @@ account. Each refresh replaces `$XDG_CONFIG_HOME/git/user` (default
 `~/.config/git/user`) and the entire
 `~/.ssh/allowed_signers` file, clearing the latter if GitHub returns no keys.
 
-Bootstrap installs the extension from the adopted Git fragment and runs
-`gh refresh-identity` directly.
+Bootstrap runs `gh extension install jasonmorganson/gh-refresh-identity`
+followed by `gh refresh-identity`. To update the extension independently,
+run `gh extension upgrade refresh-identity`.
 
 The installer, hosted installation endpoint, and site documentation are
 distribution assets for this repository and intentionally retain the
