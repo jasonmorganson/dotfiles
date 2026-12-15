@@ -7,6 +7,8 @@ fixture_root="$(mktemp -d)"
 trap 'rm -rf "$fixture_root"' EXIT
 
 cd "$fixture_root"
+export MISE_STATE_DIR="$fixture_root/state" MISE_CACHE_DIR="$fixture_root/cache"
+unset MISE_YES
 git clone --quiet --no-local "$repo_root" "$fixture_root/source"
 mkdir -p "$fixture_root/home" "$fixture_root/xdg-config"
 
@@ -18,7 +20,7 @@ env \
     HOME="$fixture_root/home" \
     XDG_CONFIG_HOME="$fixture_root/xdg-config" \
     MISE_DATA_DIR="$fixture_root/mise-data" \
-    mise bootstrap --adopt "file://$fixture_root/source" --only task --yes
+    mise bootstrap --adopt "file://$fixture_root/source" --only task </dev/null
 
 test -f "$fixture_root/xdg-config/mise/config.toml"
 test -d "$fixture_root/xdg-config/mise/mise-tasks"
@@ -30,6 +32,11 @@ fi
 unset MISE_CONFIG_DIR MISE_SHELL __MISE_DIFF __MISE_SESSION
 export HOME="$fixture_root/home" XDG_CONFIG_HOME="$fixture_root/xdg-config"
 export MISE_DATA_DIR="$fixture_root/mise-data"
+git -C "$fixture_root/source" -c commit.gpgsign=false -c user.name=Fixture -c user.email=fixture@example.test \
+    commit --quiet --allow-empty -m "Test bootstrap update"
+mise bootstrap --update --only task </dev/null
+test "$(git -C "$XDG_CONFIG_HOME/mise" rev-parse HEAD)" = "$(git -C "$fixture_root/source" rev-parse HEAD)"
+
 mise tasks ls --global --name-only > "$fixture_root/tasks.txt"
 
 for task in git:generate-ignore git:refresh-identity xdg:generate xdg:audit; do

@@ -96,9 +96,10 @@ dotfiles
 ```
 
 `install.sh` installs `mise` to its standard user-local path, adds it to
-`PATH`, then adopts and fast-forwards the global configuration:
-
-> `mise bootstrap --adopt jasonmorganson/dotfiles --update --yes --prune-dotfiles`
+`PATH`, then runs `mise bootstrap --adopt jasonmorganson/dotfiles`. Set
+`GITHUB_USER` to adopt another owner’s fork. On subsequent runs, use
+`dotfiles` (`mise bootstrap --update`) to fast-forward the adopted checkout
+and reapply the configuration. Both commands use mise’s default prompts.
 
 The installer and the `dotfiles` alias leave conflicting dotfiles for review.
 Use `mise bootstrap --dry-run` to inspect pending changes. Mise merges
@@ -177,7 +178,7 @@ Mise copies each application's one-line `shell/nu` loader into
 `~/.local/share/mise/installs`, so a project pin cannot change the shell integration.
 Only Mise activates dynamically. Pitchfork has no Nu integration.
 
-Run `dotfiles` after removing a fragment. Its `--prune-dotfiles` flag removes
+`dotfiles` does not request pruning. Run `mise bootstrap --prune-dotfiles` to remove
 unchanged files from retired Mise groups, including local groups. To target
 one group, run `mise dot unapply --group fnox-shell`.
 

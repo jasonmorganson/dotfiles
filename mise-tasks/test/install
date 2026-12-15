@@ -7,17 +7,12 @@ installer="$repo_root/install.sh"
 config="$repo_root/config.toml"
 dotfiles_config="$repo_root/conf.d/git/mise.toml"
 
-grep -Fq 'curl https://mise.run | sh' "$installer" ||
+grep -Fq 'curl -fsSL https://mise.run | sh' "$installer" ||
     { echo "installer must use the standard mise installer" >&2; exit 1; }
 grep -Fq 'export PATH="$HOME/.local/bin:$PATH"' "$installer" ||
     { echo "installer must put the user-local mise binary on PATH" >&2; exit 1; }
-grep -Fq 'mise bootstrap' "$installer" ||
-    { echo "installer must bootstrap through mise on PATH" >&2; exit 1; }
-grep -Fq -- '--adopt "${GITHUB_USER:-' "$installer" &&
-    grep -Fq -- '}/dotfiles"' "$installer" ||
-    { echo "installer must let mise adopt the GitHub user configuration with a safe default" >&2; exit 1; }
-grep -Fq -- '--update' "$installer" ||
-    { echo "installer must fast-forward an existing adopted configuration" >&2; exit 1; }
+grep -Fxq 'mise bootstrap --adopt "${GITHUB_USER:-jasonmorganson}/dotfiles"' "$installer" ||
+    { echo "installer must adopt the selected GitHub configuration with default options" >&2; exit 1; }
 if grep -Fq -- '--force-dotfiles' "$installer"; then
     echo "installer must preserve conflicting dotfiles" >&2
     exit 1
