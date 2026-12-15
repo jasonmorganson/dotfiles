@@ -4,7 +4,8 @@ Dotfiles, bootstrapped with [`mise`](https://mise.jdx.dev/).
 
 ## Setup
 
-Bootstrap a new machine with the following script:
+The public installer works without signing in to GitHub. For unattended
+installs, run
 
 ```sh
 curl -fsSL https://install.morganson.me |
@@ -20,6 +21,31 @@ curl -fsSL https://install.morganson.me |
 
 The value is used only for this installation. Without it, the installer adopts
 the `jasonmorganson/dotfiles` repository.
+
+### Setup with GitHub authentication
+
+To configure Git identity and fetch public SSH signing keys during bootstrap,
+install Git and follow [mise’s authenticated setup](https://mise.jdx.dev/bootstrap/setup.html#install-and-authenticate)
+instead of running the installer above. Sign in with the account you use for commits.
+
+```sh
+curl -fsSL https://mise.run | sh
+export PATH="$HOME/.local/bin:$PATH"
+mise exec gh@latest -- gh auth login --hostname github.com --git-protocol https --web
+mise exec gh@latest -- gh auth setup-git --hostname github.com
+mise bootstrap --adopt jasonmorganson/dotfiles
+```
+
+For a fork, replace `jasonmorganson/dotfiles` with your repository.
+Leave `GITHUB_USER` unset to derive Git identity from the signed-in account.
+
+If you already installed the dotfiles, sign in and refresh your identity
+without repeating adoption.
+
+```sh
+gh auth login --hostname github.com --git-protocol https --web
+mise run git:refresh-identity
+```
 
 ## Layout
 

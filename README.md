@@ -8,6 +8,8 @@ Dotfiles, bootstrapped and managed with [`mise`](https://mise.jdx.dev/).
 curl -fsSL https://install.morganson.me | sh
 ```
 
+To configure Git identity during installation, follow [Setup with GitHub authentication](docs/README.md#setup-with-github-authentication).
+
 ## Update
 
 ```sh
