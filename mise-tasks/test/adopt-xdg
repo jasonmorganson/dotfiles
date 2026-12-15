@@ -10,6 +10,8 @@ cd "$fixture_root"
 export MISE_STATE_DIR="$fixture_root/state" MISE_CACHE_DIR="$fixture_root/cache"
 unset MISE_YES
 git clone --quiet --no-local "$repo_root" "$fixture_root/source"
+# PR runners check out a detached merge commit. Give adoption a branch to follow.
+git -C "$fixture_root/source" switch --quiet -c fixture-update
 mkdir -p "$fixture_root/home" "$fixture_root/xdg-config"
 
 env \
