@@ -1,10 +1,10 @@
 [env]
 _.path = [
     "~/.local/bin",
-    "{{ xdg_data_home }}/npm/bin",
-    "{{ xdg_data_home }}/go/bin",
-    "{{ xdg_data_home }}/cargo/bin",
     { path = [
+        "{{ xdg_data_home }}/go/bin",
+        "{{ xdg_data_home }}/cargo/bin",
+        "{{ xdg_data_home }}/npm/bin",
         "/usr/local/bin",
         "/usr/bin",
         "/usr/sbin",

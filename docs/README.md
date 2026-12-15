@@ -186,7 +186,8 @@ dotfiles
 
 ## Platform paths
 
-The shared PATH includes local, npm, Go and Cargo bins and system fallbacks.
+The shared PATH puts `~/.local/bin` first among user directories. Go, Cargo
+and npm bins follow Mise-managed tools, in that order.
 Mise loads the platform files in `conf.d/path/` through `auto_env`. Linux
 adds Linuxbrew. macOS prioritizes Postgres.app 18 and adds Homebrew and
 OrbStack after managed tools. The global config leaves pnpm bin selection

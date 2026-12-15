@@ -9,7 +9,7 @@ fixture=$(pwd -P)
 mkdir -p home config data cache state
 for app in npm go cargo; do
     mkdir -p "data/$app/bin"
-    touch "data/$app/bin/fixture-$app" "data/$app/bin/fixture-shared"
+    touch "data/$app/bin/fixture-$app" "data/$app/bin/fixture-shared" "data/$app/bin/xdg-shinobi"
     chmod +x "data/$app/bin/"*
 done
 
@@ -45,15 +45,16 @@ check_env() {
         test "$HOME" = "$PWD/home"
         test "$XDG_BIN_HOME" = "$HOME/.local/bin"
         case ":$PATH:" in *":$XDG_DATA_HOME/pnpm/bin:"*) exit 1 ;; esac
+        package_bins="$GOPATH/bin:$CARGO_HOME/bin:$NPM_CONFIG_PREFIX/bin"
         case "$(uname -s):$PATH:" in
             Darwin:*linuxbrew*|Linux:*orbstack*|Linux:*Postgres.app*|Linux:*/opt/homebrew/*) exit 1 ;;
-            Darwin:/Applications/Postgres.app/Contents/Versions/18/bin:*:/opt/homebrew/bin:/opt/homebrew/sbin:"$HOME/.orbstack/bin":/usr/local/bin:*) ;;
-            Linux:*:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/usr/local/bin:*) ;;
+            Darwin:/Applications/Postgres.app/Contents/Versions/18/bin:*:/opt/homebrew/bin:/opt/homebrew/sbin:"$HOME/.orbstack/bin":"$package_bins":/usr/local/bin:*) ;;
+            Linux:*:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:"$package_bins":/usr/local/bin:*) ;;
             Darwin:*|Linux:*) echo "Unexpected platform PATH: $PATH" >&2; exit 1 ;;
         esac
-        case ":$PATH:" in
-            *":$XDG_BIN_HOME:$NPM_CONFIG_PREFIX/bin:"*) ;;
-            *) echo "Expected the local bin directory before npm" >&2; exit 1 ;;
+        case "$(command -v xdg-shinobi)" in
+            "$XDG_DATA_HOME"/mise/installs/*) ;;
+            *) echo "Expected Mise to take precedence over Go, Cargo and npm tools" >&2; exit 1 ;;
         esac
         test "${CODEX_HOME-unset}" = "${PROFILE-unset}"
         test "${CLAUDE_CONFIG_DIR-unset}" = "${PROFILE-unset}"
@@ -67,7 +68,8 @@ check_env() {
         test "${PYTHONUSERBASE-unset}" = "${PROFILE-unset}"
         test "$KUBECONFIG" = "${EXPECTED_KUBE:-$PWD/config/kube/config}"
         test "$NPM_CONFIG_PREFIX" = "$PWD/data/npm"
-        test "$(command -v fixture-shared)" = "$NPM_CONFIG_PREFIX/bin/fixture-shared"
+        test "$(command -v fixture-npm)" = "$NPM_CONFIG_PREFIX/bin/fixture-npm"
+        test "$(command -v fixture-shared)" = "$GOPATH/bin/fixture-shared"
         test "$(command -v fixture-go)" = "$GOPATH/bin/fixture-go"
         test "$(command -v fixture-cargo)" = "$CARGO_HOME/bin/fixture-cargo"
         ' sh "$terminal"
