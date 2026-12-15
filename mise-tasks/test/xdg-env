@@ -25,7 +25,17 @@ bootstrap_mise() {
 bootstrap_mise exec -- sh -ec 'test -z "${ACKRC+x}"'
 test -f data/mise/plugins/xdg/hooks/mise_env.lua
 bootstrap_mise install --locked
-bootstrap_mise exec -- sh -ec 'test "$ACKRC" = "$HOME/.config/ack/ackrc"'
+# Compare every mapping without printing paths or unrelated environment values.
+cat > check-export.jq <<'EOF'
+env as $active
+| if length == 0 then error("Empty XDG export") else to_entries end
+| map(select($active[.key] != .value) | .key)
+| if length == 0 then true else error("XDG mismatch: " + join(", ")) end
+EOF
+bootstrap_mise exec -- sh -ec '
+    test "$ACKRC" = "$HOME/.config/ack/ackrc"
+    xdg-shinobi --export-env --format json --resolve | jq -e -f check-export.jq >/dev/null
+'
 check_env() {
     terminal=$1
     shift
@@ -44,6 +54,7 @@ check_env() {
         test "${GNUPGHOME-unset}" = "${PROFILE-unset}"
         test "$HOME" = "$PWD/home"
         test "$XDG_BIN_HOME" = "$HOME/.local/bin"
+        xdg-shinobi --export-env --format json --resolve | jq -e -f check-export.jq >/dev/null
         case ":$PATH:" in *":$XDG_DATA_HOME/pnpm/bin:"*) exit 1 ;; esac
         package_bins="$GOPATH/bin:$CARGO_HOME/bin:$NPM_CONFIG_PREFIX/bin"
         case "$(uname -s):$PATH:" in

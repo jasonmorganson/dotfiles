@@ -84,6 +84,12 @@ calls `xdg-shinobi --export-env --format json --resolve` and returns no defaults
 until the binary is installed. Existing files stay in place. Review history paths before
 moving old history files into the new locations.
 
+If Mise reports that the installed plugin differs from the pinned tag, check
+`mise plugins ls --urls` first. For a managed checkout with no local edits,
+run `mise plugins install --force xdg` from the adopted configuration, then
+`mise install --locked github:jasonmorganson/xdg-shinobi`. Open a new shell
+and run `mise exec -- xdg-shinobi --version` to verify the exporter.
+
 Mise leaves `GNUPGHOME` and `TERMINFO_DIRS` to the caller. If a machine
 stores keys in `$XDG_DATA_HOME/gnupg`, set `GNUPGHOME` locally before
 updating to keep using that keyring. With no override, GnuPG normally
