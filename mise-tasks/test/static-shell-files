@@ -40,8 +40,6 @@ if grep -Fq '[bootstrap.hooks.pre-dotfiles]' "$repo_root/conf.d/git/mise.toml"; 
 fi
 grep -Fq '[bootstrap.hooks.post-dotfiles]' "$repo_root/conf.d/git/mise.toml" ||
     { echo "GitHub refresh must run after dotfiles apply" >&2; exit 1; }
-grep -Fq 'run = "mise run git:generate-ignore && mise run git:refresh-identity"' "$repo_root/conf.d/git/mise.toml" ||
-    { echo "post-dotfiles hook must generate Git ignores before refreshing GitHub identity" >&2; exit 1; }
 if grep -Fq '[bootstrap.mise_shell_activate]' "$repo_root/conf.d/git/mise.toml"; then
     echo "shell activation must be explicitly ordered through dotfiles" >&2
     exit 1

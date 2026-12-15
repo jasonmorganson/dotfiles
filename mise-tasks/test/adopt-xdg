@@ -39,7 +39,7 @@ test "$(git -C "$XDG_CONFIG_HOME/mise" rev-parse HEAD)" = "$(git -C "$fixture_ro
 
 mise tasks ls --global --name-only > "$fixture_root/tasks.txt"
 
-for task in git:generate-ignore git:refresh-identity xdg:generate xdg:audit; do
+for task in git:generate-ignore xdg:generate xdg:audit; do
     grep -Fxq "$task" "$fixture_root/tasks.txt" || { echo "Missing task: $task" >&2; exit 1; }
 done
 if grep -Exq 'github|git-ignore' "$fixture_root/tasks.txt"; then

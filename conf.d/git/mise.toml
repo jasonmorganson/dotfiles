@@ -162,9 +162,6 @@ linux-arm64 = { asset_pattern = "git-interactive-rebase-tool-*-ubuntu-*_arm64.de
 tig = "gitui"
 g = "git"
 
-[task_config]
-includes = ["tasks"]
-
 [tasks."git:generate-ignore"]
 description = "Generate the global Git ignore file from gitnr templates."
 run = 'gitnr create ghg:mise ghg:macOS ghg:Linux tt:dotenv tt:direnv tt:vim --file "$HOME/.config/git/ignore"'
@@ -175,7 +172,13 @@ run = "mise exec -- hk install --global --mise"
 
 [bootstrap.hooks.post-dotfiles]
 description = "Generate global Git ignores and refresh Git identity"
-run = "mise run git:generate-ignore && mise run git:refresh-identity"
+run = '''
+set -e
+mise run git:generate-ignore
+cd "${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/git/gh-refresh-identity"
+[ . -ef "${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/gh-refresh-identity" ] || gh extension install .
+gh refresh-identity
+'''
 
 [skills.gh]
 source = "github:cli/cli"

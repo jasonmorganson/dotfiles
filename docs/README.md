@@ -113,9 +113,8 @@ account. Each refresh replaces `$XDG_CONFIG_HOME/git/user` (default
 `~/.config/git/user`) and the entire
 `~/.ssh/allowed_signers` file, clearing the latter if GitHub returns no keys.
 
-Bootstrap runs `mise run git:refresh-identity`, which registers the extension
-from the adopted Git fragment and runs it. Run that task once after upgrading
-an older installation if the command is missing.
+Bootstrap installs the extension from the adopted Git fragment and runs
+`gh refresh-identity` directly.
 
 The installer, hosted installation endpoint, and site documentation are
 distribution assets for this repository and intentionally retain the

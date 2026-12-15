@@ -118,14 +118,21 @@ grep -Fq 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExisting' "$HOME/.ssh/authorized_
         echo "GitHub refresh must not manage authorized keys" >&2; exit 1
     }
 # Exercise real gh registration and dispatch while keeping API calls offline.
-wrapper="$repo_root/conf.d/git/tasks/git/refresh-identity"
 installed="$XDG_DATA_HOME/gh/extensions/gh-refresh-identity"
 unset GITHUB_USER
-FIXTURE_PROFILE=unauthenticated "$wrapper"
+export MISE_CONFIG_DIR="$HOME/mise" MISE_STATE_DIR="$HOME/state" MISE_TRUSTED_CONFIG_PATHS="$HOME"
+mkdir -p "$MISE_CONFIG_DIR/conf.d/git"
+cp -R "$repo_root/conf.d/git/gh-refresh-identity" "$MISE_CONFIG_DIR/conf.d/git/"
+sed -n '/^\[bootstrap.hooks.post-dotfiles\]/,/^$/p' "$repo_root/conf.d/git/mise.toml" >"$MISE_CONFIG_DIR/config.toml"
+echo '[tasks."git:generate-ignore"]
+run = "true"' >>"$MISE_CONFIG_DIR/config.toml"
+bootstrap_git() (cd "$HOME" && mise bootstrap --only dotfiles --yes)
+(export FIXTURE_PROFILE=unauthenticated; bootstrap_git)
+bootstrap_git
 test -L "$installed"
 gh refresh-identity --help | grep -Fq 'allowed_signers'
 : >"$HOME/api-calls"
-GITHUB_USER=ignored "$wrapper" --user Fixture-User
+GITHUB_USER=ignored gh refresh-identity --user Fixture-User
 cmp "$HOME/expected-api-calls" "$HOME/api-calls"
 cmp "$HOME/expected-signers" "$signers"
 for arg in --unknown --user; do
@@ -145,7 +152,6 @@ rm "$HOME/bin/awk"
 unlink "$installed"
 mkdir "$HOME/other"
 ln -s "$HOME/other" "$installed"
-if "$wrapper" 2>"$HOME/error"; then exit 1; fi
-grep -Fq 'unrelated extension' "$HOME/error"
+if bootstrap_git 2>/dev/null; then exit 1; fi
 test "$(readlink "$installed")" = "$HOME/other"
 echo "GitHub refresh fixtures passed"
