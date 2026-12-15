@@ -1,8 +1,16 @@
 [dotfiles]
-"~/.config/bash/integrations/pitchfork.bash" = { source = "pitchfork.bash", mode = "copy" }
-"~/.config/zsh/integrations/pitchfork.zsh" = { source = "pitchfork.zsh", mode = "copy" }
-"~/.config/fish/integrations/pitchfork.fish" = { source = "pitchfork.fish", mode = "copy" }
 "~/.config/pitchfork/config.toml" = { source = "config.toml", mode = "copy" }
 
 [tools]
 pitchfork = "latest"
+
+[dotfile_groups.pitchfork-shell]
+root = "pitchfork/shell"
+target = "~/.config"
+mode = "copy"
+exclude = ["*"]
+
+[dotfile_groups.pitchfork-shell.entries]
+"~/.config/bash/conf.d/30-pitchfork.bash" = { source = "bash", mode = "copy" }
+"~/.config/zsh/conf.d/30-pitchfork.zsh" = { source = "zsh", mode = "copy" }
+"~/.config/fish/conf.d/30-pitchfork.fish" = { source = "fish", mode = "copy" }

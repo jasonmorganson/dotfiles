@@ -1,8 +1,15 @@
-[tools]
-starship = "latest"
+[tools.starship]
+version = "latest"
+postinstall = { run = 'starship init nu > "$MISE_TOOL_INSTALL_PATH/init.nu"', when = "always" }
 
-[dotfiles]
-"~/.config/bash/integrations/starship.bash" = { source = "starship.bash", mode = "copy" }
-"~/.config/zsh/integrations/starship.zsh" = { source = "starship.zsh", mode = "copy" }
-"~/.config/fish/integrations/starship.fish" = { source = "starship.fish", mode = "copy" }
-"~/.config/nushell/integrations/starship.nu" = { source = "starship.nu", mode = "copy" }
+[dotfile_groups.prompt-shell]
+root = "prompt/shell"
+target = "~/.config"
+mode = "copy"
+exclude = ["*"]
+
+[dotfile_groups.prompt-shell.entries]
+"~/.config/bash/conf.d/90-starship.bash" = { source = "bash", mode = "copy" }
+"~/.config/zsh/conf.d/90-starship.zsh" = { source = "zsh", mode = "copy" }
+"~/.config/fish/conf.d/90-starship.fish" = { source = "fish", mode = "copy" }
+"~/.config/nushell/autoload/90-starship.nu" = { source = "nu", mode = "copy" }

@@ -6,3 +6,7 @@ login_shell = "fish"
 
 [dotfiles]
 "~/.hushlogin" = { source = "hushlogin", mode = "copy" }
+
+# Group roots are relative to this setting, not to the declaring fragment.
+[settings.dotfiles]
+root = "{{ env.MISE_CONFIG_DIR | default(value=xdg_config_home ~ '/mise') }}/conf.d"

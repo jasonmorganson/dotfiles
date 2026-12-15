@@ -8,10 +8,6 @@
 "brew:git" = "latest"
 
 [dotfiles]
-"~/.config/bash/integrations/wt.bash" = { source = "wt.bash", mode = "copy" }
-"~/.config/zsh/integrations/wt.zsh" = { source = "wt.zsh", mode = "copy" }
-"~/.config/fish/integrations/wt.fish" = { source = "wt.fish", mode = "copy" }
-"~/.config/nushell/integrations/wt.nu" = { source = "wt.nu", mode = "copy" }
 "~/.config/git/local" = { source = "local", mode = "copy" }
 "~/.config/git/codespaces" = { source = "codespaces", mode = "copy" }
 
@@ -143,7 +139,10 @@ gitui = "latest"
 git-lfs = "latest"
 delta = "latest"
 "aqua:reemus-dev/gitnr" = { version = "latest", os = ["macos"] }
-"github:max-sixty/worktrunk" = "latest"
+
+[tools."github:max-sixty/worktrunk"]
+version = "latest"
+postinstall = { run = 'wt config shell init nu > "$MISE_TOOL_INSTALL_PATH/init.nu"', when = "always" }
 
 # Aqua omits Linux ARM64 for gitnr.
 [tools."github:reemus-dev/gitnr"]
@@ -182,3 +181,15 @@ source = "github:cli/cli"
 
 [skills.worktrunk]
 source = "github:max-sixty/worktrunk"
+
+[dotfile_groups.git-shell]
+root = "git/shell"
+target = "~/.config"
+mode = "copy"
+exclude = ["*"]
+
+[dotfile_groups.git-shell.entries]
+"~/.config/bash/conf.d/40-wt.bash" = { source = "bash", mode = "copy" }
+"~/.config/zsh/conf.d/40-wt.zsh" = { source = "zsh", mode = "copy" }
+"~/.config/fish/conf.d/40-wt.fish" = { source = "fish", mode = "copy" }
+"~/.config/nushell/autoload/40-wt.nu" = { source = "nu", mode = "copy" }

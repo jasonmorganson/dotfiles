@@ -1,5 +1,5 @@
 [shell_alias]
-dotfiles = "mise bootstrap --update --yes --force-dotfiles"
+dotfiles = "mise bootstrap --update --yes --prune-dotfiles"
 
 [dotfiles]
 "~/.bash_profile/activate" = { line = 'eval "$(mise activate bash --shims)"', position = "prepend" }

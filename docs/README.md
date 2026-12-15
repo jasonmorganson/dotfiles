@@ -35,7 +35,8 @@ from any working directory after adoption.
 Each folder under `conf.d/` groups related tools, aliases, environment
 variables, and dotfiles. For example, `grep/` pairs ripgrep with its `ag`
 alias, `mise/` defines the `dotfiles` command, and `shell/` configures the
-login shell. Relative sources resolve from the folder containing `mise.toml`.
+login shell. Individual dotfile sources resolve from their fragment. Shell
+groups resolve from the adopted configuration's `conf.d` directory.
 `conf.d/xdg/mise.toml` sets the five XDG roots. `conf.d/path/mise.toml`
 controls executable precedence. It loads before the XDG fragment, so it
 uses `~/.local/bin` directly and Mise's built-in `xdg_data_home` for tool bins.
@@ -97,7 +98,7 @@ dotfiles
 `install.sh` installs `mise` to its standard user-local path, adds it to
 `PATH`, then adopts and fast-forwards the global configuration:
 
-> `mise bootstrap --adopt jasonmorganson/dotfiles --update --yes --force-dotfiles`
+> `mise bootstrap --adopt jasonmorganson/dotfiles --update --yes --prune-dotfiles`
 
 Bootstrap requires mise v2026.12.7 or newer. On macOS, it installs the Xcode
 Command Line Tools before packages when they are missing; this may require sudo.
@@ -148,10 +149,31 @@ to the user's pnpm setup.
 The Mise fragment installs login shims for Bash and Zsh, interactive activation
 for both shells, the first Fish snippet and Nushell's environment file.
 Bash, Zsh and Fish load fnox, Pitchfork, Worktrunk and Starship in that order.
-The application fragments own the snippets in each shell's `integrations/`
-directory. Fish loads them from `local.fish` so they run once.
-Nushell regenerates the fnox and Worktrunk user autoload files and the
-Starship vendor autoload file. It does not load Pitchfork.
+Each application owns a `shell/` directory and a Mise dotfile group. Follow
+the fnox fragment when adding an integration. Bash and Zsh source their
+`conf.d` snippets in filename order. Fish loads its own snippets directly.
+Keep ordering in the deployed names only. Mise starts at 00, fnox at 20,
+Pitchfork at 30, Worktrunk at 40 and Starship at 90.
+
+Each tool's `postinstall` generates `init.nu` in its install directory.
+`when = "always"` also covers tools already installed before bootstrap.
+Direct writes can leave an empty or partial file if generation fails. Run
+`mise -C "$HOME" install` to regenerate the integrations without starting Nu.
+
+Mise copies each application's one-line `shell/nu` loader into
+`nushell/autoload/`. It follows the tool's `global` link under
+`~/.local/share/mise/installs`, so a project pin cannot change the shell integration.
+Only Mise activates dynamically. Pitchfork has no Nu integration.
+
+Run `dotfiles` after removing a fragment. Its `--prune-dotfiles` flag removes
+unchanged files from retired Mise groups, including local groups. To target
+one group, run `mise dot unapply --group fnox-shell`.
+
+When upgrading from the previous layout, review and back up Fish's
+`conf.d/local.fish` and remove its old integration imports. Move the previous
+generated Nu files `autoload/{fnox,wt}.nu` and `vendor/autoload/starship.nu`
+outside autoload discovery to avoid duplicate initialization. Check both
+the Nu config and data directories and preserve any local customizations.
 
 ## Agent skills
 

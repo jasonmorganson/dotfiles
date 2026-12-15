@@ -21,20 +21,22 @@ git_config="$fixture_root/config/conf.d/git/mise.toml"
 awk '/^\[/ { skip = /^\[bootstrap\.hooks\./ } !skip' "$git_config" > "$fixture_root/files.toml"
 mv "$fixture_root/files.toml" "$git_config"
 
-for pass in 1 2; do
+apply_files() {
     env -i \
         HOME="$fixture_root/home" \
         PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
         MISE_CONFIG_DIR="$fixture_root/config" \
         MISE_DATA_DIR="$fixture_root/data" \
         MISE_TRUSTED_CONFIG_PATHS="$fixture_root/config" \
-        "$mise_bin" bootstrap --only files,dotfiles --yes </dev/null
-done
+        "$mise_bin" bootstrap --only files,dotfiles --yes --prune-dotfiles </dev/null
+}
+apply_files
+apply_files
 
 for folder in bash docker fish git nushell pitchfork readline ssh zsh; do
     for source in "$repo_root/conf.d/$folder/"*; do
         case "$source" in
-            */mise.toml|*/git/tasks|*/wt.*|*/pitchfork.bash|*/pitchfork.zsh|*/pitchfork.fish) continue ;;
+            */mise.toml|*/shell|*/tasks|*/autoload) continue ;;
             */fish/*) target=".config/fish/conf.d" ;;
             */ssh/config) target=".ssh" ;;
             *) target=".config/$folder" ;;
@@ -42,6 +44,7 @@ for folder in bash docker fish git nushell pitchfork readline ssh zsh; do
         diff -r "$source" "$fixture_root/home/$target/$(basename "$source")"
     done
 done
+cmp "$repo_root/conf.d/nushell/autoload/preferences.nu" "$fixture_root/home/.config/nushell/autoload/preferences.nu"
 cmp "$repo_root/conf.d/shell/hushlogin" "$fixture_root/home/.hushlogin"
 
 test ! -e "$fixture_root/home/.local/state/python"
@@ -76,6 +79,7 @@ check_startup() {
             echo "mise activate $shell"
             echo "fnox activate $shell"
             echo "pitchfork activate $shell"
+            if [ -d config/conf.d/example ]; then echo "example activate $shell"; fi
             echo "wt config shell init $shell"
             echo "starship init $shell"
         fi
@@ -114,3 +118,25 @@ if command -v fish >/dev/null; then
     check_startup fish interactive "$(command -v fish)" -ic 'true'
     check_startup fish script "$(command -v fish)" -c 'true'
 fi
+
+# A new group needs no shell-specific loader changes.
+mkdir -p config/conf.d/example/shell
+sed -n '/^\[dotfile_groups/,$p' config/conf.d/fnox/mise.toml |
+    sed 's/fnox/example/g; s/20-example/35-example/g' >config/conf.d/example/mise.toml
+for shell in bash zsh fish nu; do
+    sed 's/fnox/example/g' "config/conf.d/fnox/shell/$shell" >"config/conf.d/example/shell/$shell"
+done
+ln -s initializer bin/example
+for action in add remove; do
+    if [ "$action" = remove ]; then mv config/conf.d/example retired; fi
+    apply_files
+    check_startup bash interactive bash --noprofile -ic ':'
+    if command -v zsh >/dev/null; then check_startup zsh interactive "$(command -v zsh)" -dic ':'; fi
+    if command -v fish >/dev/null; then check_startup fish interactive "$(command -v fish)" -ic 'true'; fi
+    output=home/.config/nushell/autoload/35-example.nu
+    if [ "$action" = add ]; then
+        grep -Fq "/installs/example/global/init.nu" "$output"
+    else
+        test ! -e "$output"
+    fi
+done

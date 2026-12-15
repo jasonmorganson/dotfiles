@@ -1,4 +1,4 @@
-. "$HOME/.config/zsh/integrations/fnox.zsh"
-. "$HOME/.config/zsh/integrations/pitchfork.zsh"
-. "$HOME/.config/zsh/integrations/wt.zsh"
-. "$HOME/.config/zsh/integrations/starship.zsh"
+for shell_integration in "$HOME"/.config/zsh/conf.d/*.zsh(N.); do
+    source "$shell_integration"
+done
+unset shell_integration

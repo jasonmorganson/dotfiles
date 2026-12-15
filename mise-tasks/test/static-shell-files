@@ -9,7 +9,6 @@ for shell_file in \
     "$repo_root/conf.d/bash/rc" \
     "$repo_root/conf.d/zsh/rc" \
     "$repo_root/conf.d/mise/00-mise.fish" \
-    "$repo_root/conf.d/fish/local.fish" \
     "$repo_root/conf.d/mise/env.nu" \
     "$repo_root/conf.d/nushell/config.nu"; do
     [ -s "$shell_file" ] || { echo "missing static shell source: $shell_file" >&2; exit 1; }

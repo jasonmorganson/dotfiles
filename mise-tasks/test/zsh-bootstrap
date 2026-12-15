@@ -36,7 +36,7 @@ grep -Fq 'hk = "latest"' "$repo_root/conf.d/git/mise.toml" ||
     { echo "mise must manage hk" >&2; exit 1; }
 grep -Fq 'min_version = "2026.12.7"' "$mise_config" ||
     { echo "mise config must require the tested skills release" >&2; exit 1; }
-grep -Fq 'dotfiles = "mise bootstrap --update --yes --force-dotfiles"' "$aliases_config" ||
+grep -Fxq 'dotfiles = "mise bootstrap --update --yes --prune-dotfiles"' "$aliases_config" ||
     { echo "dotfiles alias must update repositories and reapply the machine configuration" >&2; exit 1; }
 if grep -Eq '^bootstrap[[:space:]]*=' "$repo_root"/conf.d/*/mise.toml; then
     echo "bootstrap compatibility alias must be removed" >&2

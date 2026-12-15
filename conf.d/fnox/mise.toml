@@ -1,12 +1,19 @@
-[tools]
-fnox = "latest"
+[tools.fnox]
+version = "latest"
+postinstall = { run = 'fnox activate nu > "$MISE_TOOL_INSTALL_PATH/init.nu"', when = "always" }
 
 [env]
 FNOX_SHELL_OUTPUT = "none"
 FNOX_AGE_KEY_FILE = "~/.ssh/id_ed25519"
 
-[dotfiles]
-"~/.config/bash/integrations/fnox.bash" = { source = "fnox.bash", mode = "copy" }
-"~/.config/zsh/integrations/fnox.zsh" = { source = "fnox.zsh", mode = "copy" }
-"~/.config/fish/integrations/fnox.fish" = { source = "fnox.fish", mode = "copy" }
-"~/.config/nushell/integrations/fnox.nu" = { source = "fnox.nu", mode = "copy" }
+[dotfile_groups.fnox-shell]
+root = "fnox/shell"
+target = "~/.config"
+mode = "copy"
+exclude = ["*"]
+
+[dotfile_groups.fnox-shell.entries]
+"~/.config/bash/conf.d/20-fnox.bash" = { source = "bash", mode = "copy" }
+"~/.config/zsh/conf.d/20-fnox.zsh" = { source = "zsh", mode = "copy" }
+"~/.config/fish/conf.d/20-fnox.fish" = { source = "fish", mode = "copy" }
+"~/.config/nushell/autoload/20-fnox.nu" = { source = "nu", mode = "copy" }

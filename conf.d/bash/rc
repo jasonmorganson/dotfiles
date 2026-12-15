@@ -4,7 +4,8 @@ if [[ $- == *i* ]]; then
     [[ -d ${HISTFILE%/*} ]] || mkdir -p "${HISTFILE%/*}"
 fi
 
-. "$HOME/.config/bash/integrations/fnox.bash"
-. "$HOME/.config/bash/integrations/pitchfork.bash"
-. "$HOME/.config/bash/integrations/wt.bash"
-. "$HOME/.config/bash/integrations/starship.bash"
+for shell_integration in "$HOME"/.config/bash/conf.d/*.bash; do
+    [[ -f $shell_integration ]] || continue
+    source "$shell_integration"
+done
+unset shell_integration

@@ -1,59 +1,121 @@
 #!/bin/sh
-#MISE description="Verify tracked Nushell configuration regenerates runtime integrations."
+#MISE description="Verify Nushell autoload generation, refresh and removal."
 #MISE tools={nu="latest"}
 set -eu
-
-repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-fixture_root="$(mktemp -d)"
-trap 'rm -rf "$fixture_root"' EXIT
-
-fixture_config="$fixture_root/config/nushell"
-fixture_data="$fixture_root/data"
-fixture_bin="$fixture_root/bin"
-mkdir -p "$fixture_config" "$fixture_bin"
-cp "$repo_root/conf.d/mise/env.nu" "$fixture_config/env.nu"
-cp "$repo_root/conf.d/nushell/config.nu" "$fixture_config/config.nu"
-mkdir "$fixture_config/integrations"
-cp "$repo_root/conf.d/fnox/fnox.nu" "$repo_root/conf.d/git/wt.nu" "$repo_root/conf.d/prompt/starship.nu" "$fixture_config/integrations/"
-for tool in mise starship fnox wt; do
-    ln -s "$repo_root/mise-tasks/test/fixtures/nushell-tool" "$fixture_bin/$tool"
-done
-
+root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)
+fixture=$(mktemp -d)
+trap 'rm -rf "$fixture"' EXIT
+nu=$(command -v nu)
+mise=$(command -v mise)
+export HOME="$fixture/home" NU_TRACE="$fixture/trace"
+config="$HOME/.config/nushell"
+out="$config/autoload"
+mkdir -p "$out" "$HOME/.local/bin"
+cp "$root/conf.d/mise/env.nu" "$root/conf.d/nushell/config.nu" "$config/"
+export XDG_CACHE_HOME="$HOME/.cache"
+stub="$root/mise-tasks/test/fixtures/nushell-tool"
+ln -s "$stub" "$HOME/.local/bin/mise"
+export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
+mkdir -p "$HOME/Library/Application Support"
+ln -s "$config" "$HOME/Library/Application Support/nushell"
+export PATH="$HOME/.local/bin":/usr/bin:/bin NU_FIXTURE_VERSION=one
 run_nu() {
-    : > "$fixture_root/trace"
-    env \
-        XDG_DATA_HOME="$fixture_data" \
-        PATH="$fixture_bin:$PATH" \
-        NU_TRACE="$fixture_root/trace" \
-        NU_FIXTURE_VERSION="$1" \
-        nu -l --no-history --config-home "$fixture_config" -c '$env.MISE_FIXTURE' >/dev/null
-    printf "%s\n" mise fnox wt starship | diff -u - "$fixture_root/trace"
-    env \
-        XDG_DATA_HOME="$fixture_data" \
-        nu --no-config-file --no-history -c "
-            source '$fixture_config/mise.nu'
-            source '$fixture_config/autoload/fnox.nu'
-            source '$fixture_config/autoload/wt.nu'
-            source '$fixture_data/nushell/vendor/autoload/starship.nu'
-            [\$env.MISE_FIXTURE \$env.STARSHIP_FIXTURE (fnox) (wt)] | each { print }
-        "
+    : >"$NU_TRACE"
+    "$nu" -il --no-history -e '
+        print ([$env.MISE_FIXTURE $env.STARSHIP_FIXTURE (fnox) (wt)] | str join " "); exit
+    '
 }
 
-first_output="$(run_nu one)"
-printf '%s\n' "$first_output" | grep -Fq one
-printf '%s\n' "$first_output" | grep -Fq fnox-one
-printf '%s\n' "$first_output" | grep -Fq wt-one
+cfg="$XDG_CONFIG_HOME/mise"
+mkdir -p "$cfg/conf.d"
+for app in fnox git prompt; do
+    cp -R "$root/conf.d/$app" "$cfg/conf.d/"
+    sed -n '/^\[dotfile_groups/,$p' "$root/conf.d/$app/mise.toml" >"$cfg/conf.d/$app/mise.toml"
+done
+sed -n '/^\[settings.dotfiles/,$p' "$root/conf.d/shell/mise.toml" >"$cfg/config.toml"
+cd "$HOME"
+apply() {
+    env -i HOME="$HOME" PATH="$PATH" MISE_TRUSTED_CONFIG_PATHS="$cfg" \
+        "$mise" --no-hooks dot apply --prune
+}
+apply
+generate() {
+    dir="$HOME/.local/share/mise/installs/$1"
+    shift
+    mkdir -p "$dir/one" "$dir/two"
+    tool=$1
+    shift
+    ln -s "$stub" "$fixture/$tool"
+    for version in one two; do
+        NU_FIXTURE_VERSION="$version" "$fixture/$tool" "$@" >"$dir/$version/init.nu"
+    done
+    ln -s one "$dir/global"
+}
+generate fnox fnox activate nu
+generate github-max-sixty-worktrunk wt config shell init nu
+generate starship starship init nu
+for pass in 1 2; do
+    test "$(run_nu)" = 'one one fnox-one wt-one'
+    test "$(cat "$NU_TRACE")" = mise
+done
+for dir in "$HOME/.local/share/mise/installs"/*; do
+    unlink "$dir/global"
+    ln -s two "$dir/global"
+done
+test "$(run_nu)" = 'one two fnox-two wt-two'
+test "$(cat "$NU_TRACE")" = mise
+mv "$cfg/conf.d/fnox" "$fixture/retired"
+apply
+test ! -e "$out/20-fnox.nu"
+test "$("$nu" -il --no-history -e 'print (which fnox | is-empty); exit')" = true
+echo "Nushell autoload fixtures passed"
+h="$fixture/upgrade"
+cfg="$h/.config/mise"
+plugin="$h/.local/share/mise/plugins/example"
+mkdir -p "$cfg/conf.d/example/shell" "$h/.local/bin" "$plugin/bin"
+ln -s "$mise" "$h/.local/bin/mise"
+sed 's/fnox/example/g' "$root/conf.d/fnox/mise.toml" >"$cfg/conf.d/example/mise.toml"
+sed 's/fnox/example/g' "$root/conf.d/fnox/shell/nu" >"$cfg/conf.d/example/shell/nu"
+sed -n '/^\[settings.dotfiles/,$p' "$root/conf.d/shell/mise.toml" >"$cfg/config.toml"
+git init -q "$plugin"
+git -C "$plugin" remote add origin "file://$plugin"
+printf '#!/bin/sh\ncat "$HOME/versions"\n' >"$plugin/bin/list-all"
+cat >"$plugin/bin/install" <<'PLUGIN'
+#!/bin/sh
+mkdir -p "$ASDF_INSTALL_PATH/bin"
+printf '#!/bin/sh\necho "# %s"\necho called >> "$HOME/generated"\n' "$ASDF_INSTALL_VERSION" >"$ASDF_INSTALL_PATH/bin/example"
+chmod +x "$ASDF_INSTALL_PATH/bin/example"
+PLUGIN
+chmod +x "$plugin"/bin/*
+cd "$h"
+global_mise() {
+    env -i HOME="$h" PATH="$PATH" MISE_TRUSTED_CONFIG_PATHS="$cfg" "$mise" "$@"
+}
+target=.local/share/mise/installs/example/global/init.nu
+echo 1 >versions
+global_mise bootstrap --only tools
+grep -Fxq '# 1' "$target"
+global_mise bootstrap --only tools
+test "$(wc -l <generated)" -eq 2
+echo '1 2' >versions
+global_mise cache clear example
+global_mise upgrade example
+grep -Fxq '# 2' "$target"
 
-[ -s "$fixture_config/mise.nu" ] || exit 1
-[ -s "$fixture_config/autoload/fnox.nu" ] || exit 1
-[ -s "$fixture_config/autoload/wt.nu" ] || exit 1
-[ -s "$fixture_data/nushell/vendor/autoload/starship.nu" ] || exit 1
+mkdir project
+echo '[tools]' >project/mise.toml
+echo 'example = "1"' >>project/mise.toml
+global_mise -C project install
+grep -Fxq '# 2' "$target"
 
-second_output="$(run_nu two)"
-printf '%s\n' "$second_output" | grep -Fq two
-printf '%s\n' "$second_output" | grep -Fq fnox-two
-printf '%s\n' "$second_output" | grep -Fq wt-two
-grep -Fq 'two' "$fixture_config/mise.nu"
-grep -Fq 'two' "$fixture_data/nushell/vendor/autoload/starship.nu"
-
-echo "Nushell static configuration fixtures passed"
+# Direct writes can truncate init.nu. A repeat install regenerates it.
+bin="${target%/*}/bin/example"
+cp "$bin" "$fixture/working"
+printf '#!/bin/sh\nexit 1\n' >"$bin"
+if global_mise bootstrap --only tools >"$fixture/log" 2>&1; then exit 1; fi
+cp "$fixture/working" "$bin"
+global_mise install
+grep -Fxq '# 2' "$target"
+: >"$target"
+global_mise bootstrap --only tools
+grep -Fxq '# 2' "$target"

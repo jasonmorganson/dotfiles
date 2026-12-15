@@ -61,6 +61,9 @@ env -i \
 
 test "$(git -C "$HOME/.config/mise" rev-parse HEAD)" = "$(git -C /tmp/source rev-parse HEAD)"
 test -f "$HOME/.config/mise/conf.d/xdg-generated/mise.toml"
+for tool in fnox github-max-sixty-worktrunk starship; do
+    test -s "$HOME/.local/share/mise/installs/$tool/global/init.nu"
+done
 skills="$HOME/.agents/skills"
 for name in hk-configure hk-debug fnox pitchfork gh worktrunk; do
     test -L "$skills/$name"
