@@ -2,7 +2,7 @@
 set -euo pipefail
 body=$1
 [[ -s "$body" ]] || exit 0
-: "${GH_TOKEN:?Set MISE_UPDATE_TOKEN with repository contents and pull requests write access}"
+: "${GH_TOKEN:?The publication job requires GITHUB_TOKEN}"
 branch=automation/mise-lock
 title='Update shared Mise tools'
 git_remote() {
@@ -29,3 +29,6 @@ if [[ -n "$number" ]]; then
 else
   gh pr create --base main --head "$branch" --title "$title" --body-file "$body"
 fi
+# GitHub holds pull_request runs from its built-in token for approval.
+# Dispatch the same tests directly on the PR head, including on retries.
+gh workflow run test.yml --ref "$branch"
