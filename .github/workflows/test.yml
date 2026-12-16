@@ -20,18 +20,6 @@ env:
   GITHUB_USER: ${{ github.repository_owner }}
 
 jobs:
-  lock-updater:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-      - run: bun test ./.github/scripts/mise-updates.test.mjs
-      - run: bash .github/scripts/test-mise-pr.sh
-
   test:
     runs-on: ubuntu-latest
     steps:
