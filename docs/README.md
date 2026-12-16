@@ -255,3 +255,22 @@ own skill. The Git fragment declares gh and worktrunk from their upstream
 repositories. Run `mise skills ls` to inspect versions. Use `mise skills upgrade`
 to refresh external revisions and review the commit and checksum changes in
 `mise.lock`. Automatic pruning is disabled.
+
+## Weekly shared tool updates
+
+The **Refresh Mise lockfile** workflow runs Mondays at 09:17 UTC. To run it
+sooner, select **Run workflow** on `main`. It runs
+`mise lock --global --bump --minimum-release-age 3d` in a clean checkout.
+Only upgraded tool records in `mise.lock` go into the rolling
+`automation/mise-lock` PR. Exact pins, configuration, skill revisions and
+machine-local tools stay unchanged. No version changes means no PR.
+
+Set the repository Actions secret `MISE_UPDATE_TOKEN` to a fine-grained
+GitHub token restricted to this repository with read and write access to
+Contents and Pull requests. Renew it before expiration. Only the publication
+step receives it so PR checks can start without manual workflow approval.
+If the token is missing, a run with upgrades fails before pushing.
+
+Review the version table, lockfile diff and test results before merging
+manually. The updater replaces its own branch on subsequent updates.
+Keep unrelated work on another branch.
