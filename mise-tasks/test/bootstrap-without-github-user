@@ -20,5 +20,5 @@ printf '%s\n' '#!/bin/sh' 'exit 127' >host/gh
 chmod +x host/gh
 printf '[env]\n_.path = ["%s/bin"]\n' "$fixture" >>mise/config.toml
 PATH="$fixture/host:$PATH" mise bootstrap --only dotfiles --yes
-grep -Eq '^extension install [^/]+/gh-refresh-identity$' calls
+grep -Eq '^extension install --force [^/]+/gh-refresh-identity$' calls
 test "$(tail -1 calls)" = refresh-identity

@@ -119,8 +119,9 @@ account. Each refresh replaces `$XDG_CONFIG_HOME/git/user` (default
 `~/.config/git/user`) and the entire
 `~/.ssh/allowed_signers` file, clearing the latter if GitHub returns no keys.
 
-Bootstrap runs `gh extension install jasonmorganson/gh-refresh-identity`
-followed by `gh refresh-identity`. To update the extension independently,
+Each bootstrap installs or upgrades the extension with
+`gh extension install --force jasonmorganson/gh-refresh-identity` before
+running `gh refresh-identity`. To update the extension independently,
 run `gh extension upgrade refresh-identity`.
 
 The installer, hosted installation endpoint, and site documentation are
