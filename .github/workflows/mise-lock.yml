@@ -17,11 +17,12 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.resolve.outputs.changed }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: main
-          fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@v5
         with:
@@ -29,6 +30,7 @@ jobs:
           cache: false
       - uses: oven-sh/setup-bun@v2
       - name: Resolve and validate shared updates
+        id: resolve
         env:
           MISE_CONFIG_DIR: ${{ github.workspace }}
           MISE_YES: 'true'
@@ -39,10 +41,44 @@ jobs:
           if test -s "$RUNNER_TEMP/updates.md"; then
             mise lock --global --check --platform macos-arm64,linux-x64
             cat "$RUNNER_TEMP/updates.md" >> "$GITHUB_STEP_SUMMARY"
+            cp mise.lock "$RUNNER_TEMP/mise.lock"
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
           else
             echo 'No eligible tool updates.' >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Create or refresh the update PR
+      - uses: actions/upload-artifact@v7
+        if: steps.resolve.outputs.changed == 'true'
+        with:
+          name: mise-update
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/mise.lock
+            ${{ runner.temp }}/updates.md
+
+  publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: mise-update
+          path: ${{ runner.temp }}/update
+      - name: Publish the rolling PR and dispatch its tests
         env:
-          GH_TOKEN: ${{ secrets.MISE_UPDATE_TOKEN }}
-        run: bash .github/scripts/publish-mise-updates.sh "$RUNNER_TEMP/updates.md"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cp "$RUNNER_TEMP/update/mise.lock" mise.lock
+          bash .github/scripts/publish-mise-updates.sh "$RUNNER_TEMP/update/updates.md"

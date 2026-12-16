@@ -20,6 +20,10 @@ case "$1 $2" in
   "pr list") if test -e "$TMP_PR"; then echo 42; fi ;;
   "pr create") test ! -f "$TMP_PR"; echo create > "$TMP_PR" ;;
   "pr edit") test "$3" = 42; echo edit >> "$TMP_PR" ;;
+  "workflow run")
+    test "$*" = "workflow run test.yml --ref automation/mise-lock"
+    test -f "$TMP_PR"
+    echo dispatch >> "$TMP_PR" ;;
   *) exit 1 ;;
 esac
 STUB
@@ -36,4 +40,4 @@ for change in first second; do
     bash "$scripts/publish-mise-updates.sh" "$body"
     test "$(git --git-dir="$tmp/remote" show automation/mise-lock:mise.lock)" = "$change"
 done
-test "$(cat "$TMP_PR")" = "$(printf 'create\nedit')"
+test "$(cat "$TMP_PR")" = "$(printf 'create\ndispatch\nedit\ndispatch')"

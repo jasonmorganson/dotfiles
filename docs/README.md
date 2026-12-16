@@ -265,11 +265,11 @@ Only upgraded tool records in `mise.lock` go into the rolling
 `automation/mise-lock` PR. Exact pins, configuration, skill revisions and
 machine-local tools stay unchanged. No version changes means no PR.
 
-Set the repository Actions secret `MISE_UPDATE_TOKEN` to a fine-grained
-GitHub token restricted to this repository with read and write access to
-Contents and Pull requests. Renew it before expiration. Only the publication
-step receives it so PR checks can start without manual workflow approval.
-If the token is missing, a run with upgrades fails before pushing.
+Only the publication job gets write permissions. It uses GitHub's built-in
+`GITHUB_TOKEN` to push the lockfile, create or update the PR and dispatch
+the **Test** workflow on the update branch. No personal token is required.
+GitHub may hold the separate pull request event for approval. The dispatched
+run tests the PR commit automatically, even if that event stays pending.
 
 Review the version table, lockfile diff and test results before merging
 manually. The updater replaces its own branch on subsequent updates.
