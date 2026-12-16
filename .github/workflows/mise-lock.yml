@@ -1,0 +1,48 @@
+name: Refresh Mise lockfile
+
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-mise-lock
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@v5
+        with:
+          install: false
+          cache: false
+      - uses: oven-sh/setup-bun@v2
+      - name: Resolve and validate shared updates
+        env:
+          MISE_CONFIG_DIR: ${{ github.workspace }}
+          MISE_YES: 'true'
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mise lock --global --bump --minimum-release-age 3d
+          bun .github/scripts/mise-updates.mjs "$RUNNER_TEMP/updates.md"
+          if test -s "$RUNNER_TEMP/updates.md"; then
+            mise lock --global --check --platform macos-arm64,linux-x64
+            cat "$RUNNER_TEMP/updates.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No eligible tool updates.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Create or refresh the update PR
+        env:
+          GH_TOKEN: ${{ secrets.MISE_UPDATE_TOKEN }}
+        run: bash .github/scripts/publish-mise-updates.sh "$RUNNER_TEMP/updates.md"
