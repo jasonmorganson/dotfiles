@@ -29,6 +29,5 @@ if [[ -n "$number" ]]; then
 else
   gh pr create --base main --head "$branch" --title "$title" --body-file "$body"
 fi
-# GitHub holds pull_request runs from its built-in token for approval.
-# Dispatch the same tests directly on the PR head, including on retries.
+# Lock-only PRs skip the PR trigger. Dispatch on the head, including retries.
 gh workflow run test.yml --ref "$branch"

@@ -3,27 +3,49 @@ name: Test
 on:
   workflow_dispatch:
   pull_request:
+    paths-ignore: [mise.lock]
   push:
     branches: [main]
 
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  # CI exercises the repository as the global mise config before adoption.
-  MISE_CONFIG_DIR: ${{ github.workspace }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  GITHUB_USER: ${{ github.repository_owner }}
-
 jobs:
   test:
+    uses: ./.github/workflows/test-suite.yml
+
+  pending:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    permissions:
+      statuses: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-      - name: Run tests
-        run: mise run test
+      - name: Show dispatched tests on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f context='Mise tests' -f state=pending \
+            -f description='Running mise run test' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  report:
+    if: always() && github.event_name == 'workflow_dispatch'
+    needs: [test, pending]
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Show dispatched test result on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.test.result }}
+        run: |
+          case "$RESULT" in
+            success|failure) state=$RESULT ;;
+            *) state=error ;;
+          esac
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f context='Mise tests' -f state="$state" \
+            -f description="mise run test — $RESULT" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

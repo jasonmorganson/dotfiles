@@ -265,11 +265,16 @@ Only upgraded tool records in `mise.lock` go into the rolling
 `automation/mise-lock` PR. Exact pins, configuration, skill revisions and
 machine-local tools stay unchanged. No version changes means no PR.
 
-Only the publication job gets write permissions. It uses GitHub's built-in
-`GITHUB_TOKEN` to push the lockfile, create or update the PR and dispatch
-the **Test** workflow on the update branch. No personal token is required.
-GitHub may hold the separate pull request event for approval. The dispatched
-run tests the PR commit automatically, even if that event stays pending.
+The publication job uses GitHub's built-in `GITHUB_TOKEN` to push the
+lockfile, create or update the PR and dispatch **Test** on the update branch.
+The test suite runs with read-only permissions. Separate jobs with
+`statuses: write` publish **Mise tests** on the tested commit, with a link
+to the run. No personal token or workflow approval is needed for bot updates.
+
+Lockfile-only PRs skip the normal PR trigger. Manual pushes that change
+`mise.lock` on repository branches run the same suite automatically.
+For lockfile-only PRs from forks, a maintainer can add a label to run
+the suite on the current revision. Reapply a label after each update.
 
 Review the version table, lockfile diff and test results before merging
 manually. The updater replaces its own branch on subsequent updates.
