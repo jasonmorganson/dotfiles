@@ -2,7 +2,6 @@ name: Test
 
 on:
   workflow_dispatch:
-  workflow_call:
   pull_request:
     paths-ignore: [mise.lock]
   push:
@@ -11,24 +10,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  # CI exercises the repository as the global mise config before adoption.
-  MISE_CONFIG_DIR: ${{ github.workspace }}
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  GITHUB_USER: ${{ github.repository_owner }}
-
 jobs:
   test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-      - name: Run tests
-        run: mise run test
+    uses: ./.github/workflows/test-suite.yml
 
   pending:
     if: github.event_name == 'workflow_dispatch'

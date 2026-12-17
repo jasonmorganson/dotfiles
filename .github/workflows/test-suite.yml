@@ -1,6 +1,7 @@
 name: Test manual lockfile changes
 
 on:
+  workflow_call:
   # Human pushes get native PR checks. GITHUB_TOKEN pushes use dispatch instead.
   push:
     branches-ignore: [main]
@@ -14,10 +15,25 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # CI exercises the repository as the global mise config before adoption.
+  MISE_CONFIG_DIR: ${{ github.workspace }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GITHUB_USER: ${{ github.repository_owner }}
+
 jobs:
-  lockfile:
+  test:
     if: >-
-      github.event_name == 'push' ||
+      github.event.action != 'labeled' ||
       (github.event.pull_request.head.repo.full_name != github.repository &&
        github.event.pull_request.changed_files == 1)
-    uses: ./.github/workflows/test.yml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - name: Run tests
+        run: mise run test
