@@ -2,6 +2,7 @@ name: Test
 
 on:
   workflow_dispatch:
+  workflow_call:
   pull_request:
     paths-ignore: [mise.lock]
   push:
@@ -29,9 +30,24 @@ jobs:
       - name: Run tests
         run: mise run test
 
+  pending:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Show dispatched tests on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f context='Mise tests' -f state=pending \
+            -f description='Running mise run test' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
   report:
     if: always() && github.event_name == 'workflow_dispatch'
-    needs: test
+    needs: [test, pending]
     runs-on: ubuntu-latest
     permissions:
       statuses: write

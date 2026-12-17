@@ -1,0 +1,23 @@
+name: Test manual lockfile changes
+
+on:
+  # Human pushes get native PR checks. GITHUB_TOKEN pushes use dispatch instead.
+  push:
+    branches-ignore: [main]
+    paths: [mise.lock]
+  # Fork pushes happen outside this repository. A maintainer can trigger
+  # the read-only PR suite by labeling a lock-only fork PR.
+  pull_request:
+    types: [labeled]
+    paths: [mise.lock]
+
+permissions:
+  contents: read
+
+jobs:
+  lockfile:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name != github.repository &&
+       github.event.pull_request.changed_files == 1)
+    uses: ./.github/workflows/test.yml
