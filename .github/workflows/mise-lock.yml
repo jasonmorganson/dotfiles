@@ -64,7 +64,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-      actions: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -75,7 +74,7 @@ jobs:
         with:
           name: mise-update
           path: ${{ runner.temp }}/update
-      - name: Publish the rolling PR and dispatch its tests
+      - name: Publish the rolling PR
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
