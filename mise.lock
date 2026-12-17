@@ -871,3 +871,4 @@ url_api = "https://api.github.com/repos/sharkdp/vivid/releases/assets/392655819"
 checksum = "sha256:2bc2700c9cae57c43c6abbb1063e755977972b81e8eb34f266750aabd02a9cf1"
 url = "https://github.com/sharkdp/vivid/releases/download/v0.11.1/vivid-v0.11.1-x86_64-pc-windows-msvc.zip"
 url_api = "https://api.github.com/repos/sharkdp/vivid/releases/assets/392656693"
+# Temporary CI test 49960575136
