@@ -3,6 +3,7 @@ name: Test
 on:
   workflow_dispatch:
   pull_request:
+    paths-ignore: [mise.lock]
   push:
     branches: [main]
 
