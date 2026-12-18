@@ -14,7 +14,7 @@ for shell_file in \
 done
 
 git_local="$repo_root/conf.d/git/profiles/local"
-grep -Fq 'signingKey = ~/.ssh/id_ed25519.pub' "$git_local" ||
+[ "$(git config --file "$git_local" --get user.signingkey)" = '~/.ssh/id_ed25519.pub' ] ||
     { echo "SSH signing key must be static Git configuration" >&2; exit 1; }
 github_ssh="$repo_root/conf.d/ssh/github.conf"
 github_known_hosts="$repo_root/conf.d/ssh/known_hosts"
@@ -22,10 +22,10 @@ grep -Fq 'Include ~/.config/ssh/*.conf' "$repo_root/conf.d/ssh/config" ||
     { echo "SSH config must glob only configuration snippets" >&2; exit 1; }
 grep -Fq 'UserKnownHostsFile ~/.config/ssh/known_hosts ~/.ssh/known_hosts' "$github_ssh" ||
     { echo "GitHub SSH config must preserve user known hosts" >&2; exit 1; }
-grep -Fq 'github.com ssh-ed25519' "$github_known_hosts" ||
-    { echo "GitHub SSH host keys must include github.com" >&2; exit 1; }
-grep -Fq '[ssh.github.com]:443 ssh-ed25519' "$github_known_hosts" ||
-    { echo "GitHub SSH host keys must include ssh.github.com on port 443" >&2; exit 1; }
+for host in github.com '[ssh.github.com]:443'; do
+    ssh-keygen -F "$host" -f "$github_known_hosts" | grep -Eq '^[^# ]+ ssh-ed25519 ' ||
+        { echo "GitHub SSH host keys must include an Ed25519 entry for $host" >&2; exit 1; }
+done
 if grep -Fq '[bootstrap.hooks.pre-dotfiles]' "$repo_root/conf.d/git/mise.toml"; then
     echo "pre-dotfiles mkdir hook must be removed" >&2
     exit 1
