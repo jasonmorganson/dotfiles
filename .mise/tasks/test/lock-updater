@@ -3,6 +3,6 @@
 #MISE tools={"bun"="1"}
 set -eu
 
-cd "$MISE_TASK_DIR/../.."
+cd "$MISE_TASK_DIR/../../.."
 bun test ./.github/scripts/mise-updates.test.mjs
 bash .github/scripts/test-mise-pr.sh

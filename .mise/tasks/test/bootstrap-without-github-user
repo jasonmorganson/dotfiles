@@ -2,7 +2,7 @@
 #MISE description="Verify bootstrap installs the GitHub extension before refreshing identity."
 set -eu
 
-repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
+repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)"
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"

@@ -2,7 +2,7 @@
 #MISE description="Check the global tool lockfile for Apple Silicon and Linux x64."
 set -eu
 
-repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
+repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)"
 if [ "${GITHUB_ACTIONS:-}" = true ]; then
     # Tool installation may have refreshed the working copy before tests start.
     fixture="$(mktemp -d)"

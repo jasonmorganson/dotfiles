@@ -2,7 +2,7 @@
 #MISE description="Verify the macOS Touch ID sudo bootstrap declaration."
 set -eu
 
-repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
+repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)"
 platform_config="$repo_root/config.macos.toml"
 miserc="$repo_root/miserc.toml"
 

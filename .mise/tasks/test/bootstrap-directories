@@ -2,7 +2,7 @@
 #MISE description="Verify repeated fragment installation and preserve an existing Codex symlink."
 set -eu
 
-repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
+repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)"
 mise_bin="$(command -v mise)"
 fixture_root="$(mktemp -d)"
 trap 'rm -rf "$fixture_root"' EXIT

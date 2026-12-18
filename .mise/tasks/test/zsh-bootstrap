@@ -2,7 +2,7 @@
 #MISE description="Verify zsh bootstrap ownership and ordering."
 set -eu
 
-repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
+repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)"
 dotfiles="$repo_root/conf.d/zsh/mise.toml"
 bootstrap_config="$repo_root/conf.d/git/mise.toml"
 path_config="$repo_root/conf.d/path/mise.toml"

@@ -10,12 +10,12 @@ mkdir "$fixture/repo" "$fixture/bin"
 cd "$fixture/repo"
 git init -q --template=
 git remote add origin https://github.com/example/dotfiles.git
-mkdir -p .git/info conf.d/example mise-tasks/test/fixtures
+mkdir -p .git/info conf.d/example .mise/tasks/test/fixtures
 printf '%s\n' base >conf.d/example/staged
 cp conf.d/example/staged conf.d/example/unstaged
 cp conf.d/example/staged conf.d/example/staged-removal
 cp conf.d/example/staged conf.d/example/unstaged-removal
-printf '%s\n' https://example.test/installer >mise-tasks/test/fixtures/public-installer-url
+printf '%s\n' https://example.test/installer >.mise/tasks/test/fixtures/public-installer-url
 git add .
 git -c user.name=Fixture -c user.email=fixture@example.test commit -qm Fixture
 head="$(git rev-parse HEAD)"
@@ -78,7 +78,7 @@ DOCKER
 chmod +x "$fixture/bin/docker"
 
 for ci in false true; do
-    CI="$ci" PATH="$fixture/bin:$PATH" MISE_TASK_DIR="$PWD/mise-tasks/test" \
+    CI="$ci" PATH="$fixture/bin:$PATH" MISE_TASK_DIR="$PWD/.mise/tasks/test" \
         FIXTURE_RUNS="$fixture/runs-$ci" sh "$fresh_install"
     printf '%s\n' absent symlink | cmp - "$fixture/runs-$ci"
 done

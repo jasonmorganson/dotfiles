@@ -2,7 +2,7 @@
 #MISE description="Verify POSIX shell integrations are tracked static sources."
 set -eu
 
-repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
+repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)"
 
 for shell_file in \
     "$repo_root/conf.d/bash/rc" \
