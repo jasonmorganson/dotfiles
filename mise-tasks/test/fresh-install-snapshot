@@ -1,0 +1,88 @@
+#!/bin/sh
+#MISE description="Verify fresh-install snapshot selection without Docker."
+set -eu
+
+fresh_install="${MISE_TASK_DIR:?}/fresh-install"
+fixture="$(mktemp -d)"
+trap 'rm -rf "$fixture"' EXIT
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+mkdir "$fixture/repo" "$fixture/bin"
+cd "$fixture/repo"
+git init -q --template=
+git remote add origin https://github.com/example/dotfiles.git
+mkdir -p .git/info conf.d/example mise-tasks/test/fixtures
+printf '%s\n' base >conf.d/example/staged
+cp conf.d/example/staged conf.d/example/unstaged
+cp conf.d/example/staged conf.d/example/staged-removal
+cp conf.d/example/staged conf.d/example/unstaged-removal
+printf '%s\n' https://example.test/installer >mise-tasks/test/fixtures/public-installer-url
+git add .
+git -c user.name=Fixture -c user.email=fixture@example.test commit -qm Fixture
+head="$(git rev-parse HEAD)"
+HEAD_TREE="$(git rev-parse HEAD^{tree})"
+export HEAD_TREE
+
+printf '%s\n' staged >conf.d/example/staged
+printf '%s\n' staged-addition >conf.d/example/staged-addition
+git add conf.d/example/staged conf.d/example/staged-addition
+printf '%s\n' unstaged >conf.d/example/unstaged
+git rm -q conf.d/example/staged-removal
+rm conf.d/example/unstaged-removal
+printf '%s\n' new >'conf.d/example/new dotfile'
+printf '%s\n' '*.ignored' >.git/info/exclude
+for path in conf.d/example/file.ignored conf.d/example/private.key conf.d/example/.env \
+    config.local.toml unrelated.txt; do
+    printf '%s\n' excluded >"$path"
+done
+git add -f conf.d/example/private.key
+index="$(git hash-object .git/index)"
+objects="$(git count-objects -v)"
+
+cat >"$fixture/bin/docker" <<'DOCKER'
+#!/bin/sh
+set -eu
+[ "$1" != info ] || exit 0
+for arg do
+    case "$arg" in
+        type=bind,src=*,dst=/fixture.tar,readonly)
+            archive="${arg#type=bind,src=}"
+            archive="${archive%,dst=/fixture.tar,readonly}"
+            ;;
+        EXPECTED_TREE=*) expected_tree="${arg#EXPECTED_TREE=}" ;;
+        CODEX_FIXTURE=*) printf '%s\n' "${arg#CODEX_FIXTURE=}" >>"$FIXTURE_RUNS" ;;
+    esac
+done
+unpacked="$(mktemp -d)"
+trap 'rm -rf "$unpacked"' EXIT
+cd "$unpacked"
+tar -xf "$archive"
+test ! -e .git
+git init -q --template=
+git add --force --all
+test "$(git write-tree)" = "$expected_tree"
+if [ "$CI" = true ]; then
+    test "$expected_tree" = "$HEAD_TREE"
+else
+    test "$expected_tree" != "$HEAD_TREE"
+    grep -qx staged conf.d/example/staged
+    grep -qx staged-addition conf.d/example/staged-addition
+    grep -qx unstaged conf.d/example/unstaged
+    grep -qx new 'conf.d/example/new dotfile'
+    for path in conf.d/example/staged-removal conf.d/example/unstaged-removal \
+        conf.d/example/file.ignored conf.d/example/private.key conf.d/example/.env \
+        config.local.toml unrelated.txt; do
+        test ! -e "$path"
+    done
+fi
+DOCKER
+chmod +x "$fixture/bin/docker"
+
+for ci in false true; do
+    CI="$ci" PATH="$fixture/bin:$PATH" MISE_TASK_DIR="$PWD/mise-tasks/test" \
+        FIXTURE_RUNS="$fixture/runs-$ci" sh "$fresh_install"
+    printf '%s\n' absent symlink | cmp - "$fixture/runs-$ci"
+done
+test "$(git rev-parse HEAD)" = "$head"
+test "$(git hash-object .git/index)" = "$index"
+test "$(git count-objects -v)" = "$objects"
+echo "Fresh-install snapshot selection passed"

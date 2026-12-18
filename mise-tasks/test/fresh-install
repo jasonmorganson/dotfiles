@@ -3,18 +3,66 @@
 set -eu
 
 repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
-expected_tree="$(git -C "$repo_root" rev-parse HEAD^{tree})"
 source_url="$(git -C "$repo_root" remote get-url origin)"
 source_url="${source_url%.git}"
 case "$source_url" in
 git@github.com:*) source_url="https://github.com/${source_url#git@github.com:}" ;;
 ssh://git@github.com/*) source_url="https://github.com/${source_url#ssh://git@github.com/}" ;;
 esac
-installer_url="$(cat "$MISE_TASK_DIR/fixtures/public-installer-url")"
 
 fixture_root="$(mktemp -d)"
 trap 'rm -rf "$fixture_root"' EXIT
-git -C "$repo_root" archive --format=tar HEAD >"$fixture_root/source.tar"
+source_revision="$(git -C "$repo_root" rev-parse HEAD)"
+
+snapshot_worktree() (
+    cd "$repo_root"
+    # Keep the synthetic index and new blobs out of the checkout's Git metadata.
+    objects="$(git rev-parse --path-format=absolute --git-path objects)"
+    export GIT_INDEX_FILE="$fixture_root/index"
+    export GIT_OBJECT_DIRECTORY="$fixture_root/objects"
+    mkdir -p "$GIT_OBJECT_DIRECTORY/info"
+    printf '%s\n' "$objects" >"$GIT_OBJECT_DIRECTORY/info/alternates"
+
+    snapshot_git() {
+        git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.splitIndex=false "$@"
+    }
+
+    snapshot_git read-tree "$source_revision"
+    snapshot_git add --update
+
+    # New files are only needed from Mise's shared configuration and source
+    # directories. Apply Git's excludes and also omit common local credentials
+    # even on a machine without a global ignore file.
+    snapshot_git ls-files --others --exclude-standard -z \
+        --exclude='.env*' --exclude='.envrc' --exclude='.direnv/' \
+        --exclude='*.local.*' --exclude='*.local' --exclude='.DS_Store' \
+        --exclude='.git-credentials' --exclude='.netrc' --exclude='.npmrc' \
+        --exclude='.aws/' --exclude='.ssh/' --exclude='.gnupg/' \
+        --exclude='id_*' --exclude='*.pem' --exclude='*.key' \
+        --exclude='*.p12' --exclude='*.pfx' --exclude='*credentials*' \
+        --exclude='*secret*' --exclude='*token*' \
+        -- ':(top,glob)config.*.toml' config.toml miserc.toml mise.lock install.sh conf.d mise-tasks \
+        >"$fixture_root/new-paths"
+    if [ -s "$fixture_root/new-paths" ]; then
+        snapshot_git --literal-pathspecs add --pathspec-from-file="$fixture_root/new-paths" --pathspec-file-nul
+    fi
+    tree="$(snapshot_git write-tree)"
+    snapshot_git archive --format=tar "$tree" >"$fixture_root/source.tar"
+    snapshot_git show "$tree:mise-tasks/test/fixtures/public-installer-url" >"$fixture_root/installer-url"
+    printf '%s\n' "$tree"
+)
+
+case "${CI:-}" in
+    ''|0|false)
+        expected_tree="$(snapshot_worktree)"
+        ;;
+    *)
+        expected_tree="$(git -C "$repo_root" rev-parse "$source_revision^{tree}")"
+        git -C "$repo_root" archive --format=tar "$source_revision" >"$fixture_root/source.tar"
+        git -C "$repo_root" show "$source_revision:mise-tasks/test/fixtures/public-installer-url" >"$fixture_root/installer-url"
+        ;;
+esac
+installer_url="$(cat "$fixture_root/installer-url")"
 docker info >/dev/null
 
 for codex_fixture in absent symlink; do
@@ -33,7 +81,7 @@ sudo sed -i '1i auth sufficient pam_permit.so' /etc/pam.d/chsh
 mkdir /tmp/source
 tar -xf /fixture.tar -C /tmp/source
 git -C /tmp/source init --quiet
-git -C /tmp/source add .
+git -C /tmp/source add --force --all
 git -C /tmp/source -c user.name=Fixture -c user.email=fixture@example.test commit --quiet -m Fixture
 test "$(git -C /tmp/source rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
 test ! -e "$HOME/.config/mise"
