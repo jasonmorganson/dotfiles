@@ -472,46 +472,40 @@ url = "https://github.com/bradschwartz/docker-credential-ghcr-login/releases/dow
 url_api = "https://api.github.com/repos/bradschwartz/docker-credential-ghcr-login/releases/assets/526408380"
 
 [[tools."github:jasonmorganson/xdg-shinobi"]]
-version = "0.5.0"
+version = "0.6.0"
 backend = "github:jasonmorganson/xdg-shinobi"
-specifiers = ["0.5.0"]
+specifiers = ["0.6.0"]
 unsupported_platforms = ["windows-x64"]
 
 [tools."github:jasonmorganson/xdg-shinobi"."platforms.linux-arm64"]
-checksum = "sha256:82fbb2882c73376db57e44d2537b694195a1e1b826df1b6fdd47c9387453d5ee"
-checksum_source = "mise-versions"
-url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.5.0/xdg-shinobi-v0.5.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/882680304"
+checksum = "sha256:b84aab71272b2c5b2313c38eccb8f55a096d0876a41ef5c033f2d481739f513e"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.6.0/xdg-shinobi-v0.6.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/902137362"
 
 [tools."github:jasonmorganson/xdg-shinobi"."platforms.linux-arm64-musl"]
-checksum = "sha256:82fbb2882c73376db57e44d2537b694195a1e1b826df1b6fdd47c9387453d5ee"
-checksum_source = "mise-versions"
-url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.5.0/xdg-shinobi-v0.5.0-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/882680304"
+checksum = "sha256:b84aab71272b2c5b2313c38eccb8f55a096d0876a41ef5c033f2d481739f513e"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.6.0/xdg-shinobi-v0.6.0-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/902137362"
 
 [tools."github:jasonmorganson/xdg-shinobi"."platforms.linux-x64"]
-checksum = "sha256:fe91d3439e3ed950078c0a31d644cf9d22adf1389ce4b04509766561b1c62c1e"
-checksum_source = "mise-versions"
-url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.5.0/xdg-shinobi-v0.5.0-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/882680288"
+checksum = "sha256:0c08a3ec90f09d1ac27379914b1020355b552912d890e7b44a8714ee6f3c503e"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.6.0/xdg-shinobi-v0.6.0-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/902137364"
 
 [tools."github:jasonmorganson/xdg-shinobi"."platforms.linux-x64-musl"]
-checksum = "sha256:fe91d3439e3ed950078c0a31d644cf9d22adf1389ce4b04509766561b1c62c1e"
-checksum_source = "mise-versions"
-url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.5.0/xdg-shinobi-v0.5.0-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/882680288"
+checksum = "sha256:0c08a3ec90f09d1ac27379914b1020355b552912d890e7b44a8714ee6f3c503e"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.6.0/xdg-shinobi-v0.6.0-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/902137364"
 
 [tools."github:jasonmorganson/xdg-shinobi"."platforms.macos-arm64"]
-checksum = "sha256:cc2e65153eadadbe7ca7d3f6393436d72e2a082749069ee948508aad4a72c337"
-checksum_source = "mise-versions"
-url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.5.0/xdg-shinobi-v0.5.0-macos-arm64.tar.gz"
-url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/882680282"
+checksum = "sha256:0bd6198a1d4d6e01ad3ad59097e9c190c901631345e696e785e0f226b77bfd5a"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.6.0/xdg-shinobi-v0.6.0-macos-arm64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/902137363"
 
 [tools."github:jasonmorganson/xdg-shinobi"."platforms.macos-x64"]
-checksum = "sha256:d4b1d8c8694c67957d082e4a24de2d2e47c59d0cb5dd23423736f1bd9ed1a9de"
-checksum_source = "mise-versions"
-url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.5.0/xdg-shinobi-v0.5.0-macos-x64.tar.gz"
-url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/882680277"
+checksum = "sha256:68eeec773d2f438ecaf70678fc8b95abbb53dcfb59687210f3bd75206f07b5a3"
+url = "https://github.com/jasonmorganson/xdg-shinobi/releases/download/v0.6.0/xdg-shinobi-v0.6.0-macos-x64.tar.gz"
+url_api = "https://api.github.com/repos/jasonmorganson/xdg-shinobi/releases/assets/902137358"
 
 [[tools."github:max-sixty/worktrunk"]]
 version = "0.84.0"

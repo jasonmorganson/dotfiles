@@ -69,7 +69,7 @@ uses `~/.local/bin` directly and Mise's built-in `xdg_data_home` for tool bins.
 
 ## XDG defaults
 
-Bootstrap installs the pinned [xdg-shinobi fork](https://github.com/jasonmorganson/xdg-shinobi/tree/v0.5.0)
+Bootstrap installs the pinned [xdg-shinobi fork](https://github.com/jasonmorganson/xdg-shinobi/tree/v0.6.0)
 from prebuilt GitHub releases. Run `mise run xdg:audit` to inspect your home.
 Mise installs [mise-xdg](https://github.com/jasonmorganson/mise-xdg) from the
 tag pinned in `conf.d/xdg/mise.toml`. Review the mappings before upgrading.
@@ -83,6 +83,20 @@ With `tools = true`, Mise runs the plugin after adding tools to PATH. The plugin
 calls `xdg-shinobi --export-env --format json --resolve` and returns no defaults
 until the binary is installed. Existing files stay in place. Review history paths before
 moving old history files into the new locations.
+
+On macOS, `mise bootstrap` manages the per-user LaunchAgent
+`dev.mise.xdg-shinobi`. It runs `xdg-shinobi --apply-launchd` when loaded
+and at login. This publishes the resolved catalog to apps started later
+in the login session, including apps that never activate Mise. Review
+`xdg-shinobi --export-env --format json --resolve` before enabling it.
+These settings can change where apps look for configuration and credentials.
+
+Check `mise bootstrap macos launchd-agents status` and
+`launchctl getenv NPM_CONFIG_CACHE`. After changing paths or updating the
+catalog, run `mise exec -- xdg-shinobi --apply-launchd` to refresh the session.
+Restart apps that were already running at login. Apps that clear their
+environment may still use their own defaults. To clear a retired variable,
+use `launchctl unsetenv NAME` or sign out and back in.
 
 If Mise reports that the installed plugin differs from the pinned tag, check
 `mise plugins ls --urls` first. For a managed checkout with no local edits,

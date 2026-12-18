@@ -1,5 +1,5 @@
 [tools]
-"github:jasonmorganson/xdg-shinobi" = "0.5.0"
+"github:jasonmorganson/xdg-shinobi" = "0.6.0"
 
 [tasks."xdg:audit"]
 description = "Audit the home directory using xdg-shinobi."
@@ -16,3 +16,9 @@ _.xdg = { tools = true }
 
 [plugins]
 xdg = "https://github.com/jasonmorganson/mise-xdg.git#v0.2.0"
+
+[bootstrap.macos.launchd.agents.xdg-shinobi]
+program = "~/.local/bin/mise"
+args = ["exec", "github:jasonmorganson/xdg-shinobi", "--", "xdg-shinobi", "--apply-launchd"]
+working_directory = "~"
+run_at_load = true
