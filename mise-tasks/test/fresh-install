@@ -137,6 +137,7 @@ grep -qx keep "$skills/unmanaged/SKILL.md"
 test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fish
 "$HOME/.local/bin/mise" exec -- sh -ec '
     test "$(command -v fish)" = /home/linuxbrew/.linuxbrew/bin/fish
+    test ! -e "$HOME/.local/share/mise/installs/container"
     for tool in node npm pnpm; do
         test "$(command -v "$tool")" = "$("$HOME/.local/bin/mise" which "$tool")"
     done

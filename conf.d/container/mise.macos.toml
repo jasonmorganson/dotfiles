@@ -1,0 +1,6 @@
+# Apple starts its own launchd services and the CLI exits.
+[bootstrap.services.apple-container]
+scope = "user"
+command = "~/.local/share/mise/installs/container/global/Payload/bin/container system start --enable-kernel-install"
+requires_tools = true
+restart = "never"

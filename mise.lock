@@ -119,6 +119,17 @@ checksum = "sha256:f62722ddab95130c803e104d226669446db510eeb7f268b95481366fd5696
 url = "https://conda.anaconda.org/conda-forge/osx-64/eza-0.23.5-h19f9e61_0.conda"
 conda_deps = []
 
+[[tools.container]]
+version = "1.8.0"
+backend = "aqua:apple/container"
+specifiers = ["latest"]
+
+[tools.container."platforms.macos-arm64"]
+checksum = "sha256:bfa054108ad09e93d338d5a1c3e78eb36b7520893e38650aad47ffefa984fe45"
+checksum_source = "mise-versions"
+url = "https://github.com/apple/container/releases/download/1.8.0/container-1.8.0-installer-signed.pkg"
+url_api = "https://api.github.com/repos/apple/container/releases/assets/887849179"
+
 [[tools.delta]]
 version = "0.23.0"
 backend = "aqua:dandavison/delta"

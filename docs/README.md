@@ -187,6 +187,17 @@ mise bootstrap files apply --dry-run
 dotfiles
 ```
 
+### Apple Container
+
+On Apple silicon, Mise installs Apple Container and configures the
+`dev.mise.apple-container` LaunchAgent to run `container system start` at
+login. The launcher exits once Apple's services are running. Check the server
+and its installation path with `container system status`.
+
+The agent uses Mise's default data directory and the global tool link. After
+upgrading, wait for workloads to finish before running `container system stop`
+and `container system start` to load the new server and plugins.
+
 ### Docker Compose
 
 `docker-compose run dotfiles`
