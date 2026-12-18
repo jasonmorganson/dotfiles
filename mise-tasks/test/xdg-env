@@ -25,6 +25,9 @@ bootstrap_mise() {
 bootstrap_mise exec -- sh -ec 'test -z "${ACKRC+x}"'
 test -f data/mise/plugins/xdg/hooks/mise_env.lua
 bootstrap_mise install --locked
+# Resolve the agent's command without publishing to the developer's session.
+bootstrap_mise exec github:jasonmorganson/xdg-shinobi -- xdg-shinobi --help |
+    grep -F -- '--apply-launchd' >/dev/null
 # Compare every mapping without printing paths or unrelated environment values.
 cat > check-export.jq <<'EOF'
 env as $active
