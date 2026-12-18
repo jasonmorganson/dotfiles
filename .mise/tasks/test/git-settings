@@ -2,7 +2,7 @@
 #MISE description="Check Git bootstrap on fresh and existing configurations."
 set -eu
 
-root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)
+root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"

@@ -2,7 +2,7 @@
 #MISE description="Verify unattended fresh installs with and without a Codex symlink."
 set -eu
 
-repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)"
+repo_root="$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)"
 source_url="$(git -C "$repo_root" remote get-url origin)"
 source_url="${source_url%.git}"
 case "$source_url" in
@@ -41,14 +41,14 @@ snapshot_worktree() (
         --exclude='id_*' --exclude='*.pem' --exclude='*.key' \
         --exclude='*.p12' --exclude='*.pfx' --exclude='*credentials*' \
         --exclude='*secret*' --exclude='*token*' \
-        -- ':(top,glob)config.*.toml' config.toml miserc.toml mise.lock install.sh conf.d mise-tasks \
+        -- ':(top,glob)config.*.toml' config.toml miserc.toml mise.lock install.sh conf.d .mise/tasks \
         >"$fixture_root/new-paths"
     if [ -s "$fixture_root/new-paths" ]; then
         snapshot_git --literal-pathspecs add --pathspec-from-file="$fixture_root/new-paths" --pathspec-file-nul
     fi
     tree="$(snapshot_git write-tree)"
     snapshot_git archive --format=tar "$tree" >"$fixture_root/source.tar"
-    snapshot_git show "$tree:mise-tasks/test/fixtures/public-installer-url" >"$fixture_root/installer-url"
+    snapshot_git show "$tree:.mise/tasks/test/fixtures/public-installer-url" >"$fixture_root/installer-url"
     printf '%s\n' "$tree"
 )
 
@@ -59,7 +59,7 @@ case "${CI:-}" in
     *)
         expected_tree="$(git -C "$repo_root" rev-parse "$source_revision^{tree}")"
         git -C "$repo_root" archive --format=tar "$source_revision" >"$fixture_root/source.tar"
-        git -C "$repo_root" show "$source_revision:mise-tasks/test/fixtures/public-installer-url" >"$fixture_root/installer-url"
+        git -C "$repo_root" show "$source_revision:.mise/tasks/test/fixtures/public-installer-url" >"$fixture_root/installer-url"
         ;;
 esac
 installer_url="$(cat "$fixture_root/installer-url")"

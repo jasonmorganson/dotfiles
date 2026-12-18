@@ -2,7 +2,7 @@
 #MISE description="Verify Nushell autoload generation, refresh and removal."
 #MISE tools={nu="latest"}
 set -eu
-root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)
+root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 nu=$(command -v nu)
@@ -13,7 +13,7 @@ out="$config/autoload"
 mkdir -p "$out" "$HOME/.local/bin"
 cp "$root/conf.d/mise/env.nu" "$root/conf.d/nushell/config.nu" "$config/"
 export XDG_CACHE_HOME="$HOME/.cache"
-stub="$root/mise-tasks/test/fixtures/nushell-tool"
+stub="$root/.mise/tasks/test/fixtures/nushell-tool"
 ln -s "$stub" "$HOME/.local/bin/mise"
 export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
 mkdir -p "$HOME/Library/Application Support"

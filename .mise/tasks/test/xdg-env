@@ -1,7 +1,7 @@
 #!/bin/sh
 #MISE description="Verify published XDG defaults, protected profiles and executable precedence."
 set -eu
-root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../.." && pwd)
+root=$(CDPATH= cd -P -- "$MISE_TASK_DIR/../../.." && pwd)
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"

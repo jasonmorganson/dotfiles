@@ -53,8 +53,8 @@ This is a global mise configuration repository. `mise bootstrap --adopt` clones
 the repository root into `${XDG_CONFIG_HOME:-$HOME/.config}/mise`; with the
 default XDG configuration, that is `~/.config/mise`.
 
-`config.toml`, `conf.d/`, `mise-tasks/`, `mise.lock`, and
-`miserc.toml` are therefore kept at this repository's root. `mise-tasks/` holds
+`config.toml`, `conf.d/`, `.mise/tasks/`, `mise.lock`, and
+`miserc.toml` are therefore kept at this repository's root. `.mise/tasks/` holds
 the test suite. Git tasks live in `conf.d/git/tasks/git/` and are available
 from any working directory after adoption.
 
@@ -122,7 +122,7 @@ any local edits and review host-specific overrides separately.
 
 ## Portability boundary
 
-The adopted mise runtime—root configuration, `conf.d/`, `mise-tasks/`,
+The adopted mise runtime—root configuration, `conf.d/`, `.mise/tasks/`,
 and `mise.lock`—contains no personal-identity defaults. Repository owners identify public
 dependencies. The [gh-refresh-identity extension](https://github.com/jasonmorganson/gh-refresh-identity)
 derives Git identity and signing
