@@ -9,9 +9,6 @@ path_config="$repo_root/conf.d/path/mise.toml"
 aliases_config="$repo_root/conf.d/mise/mise.toml"
 mise_config="$repo_root/config.toml"
 
-grep -Fq '"~/.zshrc/local"' "$dotfiles" ||
-    { echo "generated zsh integrations must be sourced from the standard zshrc" >&2; exit 1; }
-
 if grep -Fq '"~/.config/zsh/.zshrc"' "$dotfiles"; then
     echo "the legacy ZDOTDIR zshrc must not be managed" >&2
     exit 1
@@ -40,7 +37,34 @@ if grep -Fq 'node = "node --experimental-transform-types"' "$repo_root"/conf.d/*
     exit 1
 fi
 
-grep -Fq '"{{ xdg_data_home }}/npm/bin"' "$path_config" ||
+mise_bin="$(command -v mise)"
+fixture_root="$(mktemp -d)"
+trap 'rm -rf "$fixture_root"' EXIT
+cd "$fixture_root"
+
+run_in_fixture() {
+    env -i HOME="$fixture_root/home" PATH=/usr/bin:/bin TERM=dumb \
+        MISE_CONFIG_DIR="$fixture_root" MISE_TRUSTED_CONFIG_PATHS="$fixture_root" \
+        MISE_OFFLINE=true MISE_AUTO_INSTALL=false MISE_SELF_UPDATE_AUTO=false "$@"
+}
+
+mkdir conf.d
+cp "$path_config" conf.d/path.toml
+run_in_fixture "$mise_bin" exec -- sh -c 'printf "%s\n" "$PATH"' |
+    tr ':' '\n' | grep -Fxq "$fixture_root/home/.local/share/npm/bin" ||
     { echo "mise PATH must include npm's configured global bin directory" >&2; exit 1; }
+
+if zsh_bin="$(command -v zsh)"; then
+    cp -R "$repo_root/conf.d/mise" "$repo_root/conf.d/zsh" conf.d/
+    mkdir -p home/.local/bin home/.config/zsh/conf.d
+    ln -s "$mise_bin" home/.local/bin/mise
+    printf 'typeset -f mise >/dev/null && zsh_fixture_loaded=yes\n' > home/.config/zsh/conf.d/00-fixture.zsh
+    run_in_fixture "$mise_bin" dotfiles apply --yes '~/.zshrc' '~/.config/zsh/rc' </dev/null
+    run_in_fixture "$zsh_bin" -dic '[[ $zsh_fixture_loaded == yes ]]' </dev/null ||
+        { echo "the standard zshrc must source integrations after activating mise" >&2; exit 1; }
+else
+    [ -n "$(MISE_SELF_UPDATE_AUTO=false mise config get --file "$dotfiles" 'dotfiles."~/.zshrc/local".block')" ] ||
+        { echo "generated zsh integrations must be sourced from the standard zshrc" >&2; exit 1; }
+fi
 
 echo "zsh bootstrap ordering fixtures passed"
