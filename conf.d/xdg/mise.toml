@@ -1,5 +1,5 @@
 [tools]
-"github:jasonmorganson/xdg-shinobi" = "0.6.0"
+"github:jasonmorganson/xdg-shinobi" = { version = "0.6.0", os = ["linux", "macos"] }
 
 [tasks."xdg:audit"]
 description = "Audit the home directory using xdg-shinobi."
