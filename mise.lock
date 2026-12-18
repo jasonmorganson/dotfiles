@@ -464,7 +464,6 @@ url_api = "https://api.github.com/repos/bradschwartz/docker-credential-ghcr-logi
 version = "0.6.0"
 backend = "github:jasonmorganson/xdg-shinobi"
 specifiers = ["0.6.0"]
-unsupported_platforms = ["windows-x64"]
 
 [tools."github:jasonmorganson/xdg-shinobi"."platforms.linux-arm64"]
 checksum = "sha256:b84aab71272b2c5b2313c38eccb8f55a096d0876a41ef5c033f2d481739f513e"
