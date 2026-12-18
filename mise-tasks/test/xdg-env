@@ -32,10 +32,13 @@ env as $active
 | map(select($active[.key] != .value) | .key)
 | if length == 0 then true else error("XDG mismatch: " + join(", ")) end
 EOF
+mise_cache_path=$(bootstrap_mise cache path)
 bootstrap_mise exec -- sh -ec '
     test "$ACKRC" = "$HOME/.config/ack/ackrc"
+    test "$XDG_CACHE_HOME" = "$1"
+    test "$NPM_CONFIG_CACHE" = "$XDG_CACHE_HOME/npm"
     xdg-shinobi --export-env --format json --resolve | jq -e -f check-export.jq >/dev/null
-'
+' sh "${mise_cache_path%/mise}"
 check_env() {
     terminal=$1
     shift
@@ -74,6 +77,7 @@ check_env() {
         test "$NPM_CONFIG_USERCONFIG" = "$PWD/config/npm/npmrc"
         test "$NPM_CONFIG_INIT_MODULE" = "$PWD/config/npm/config/npm-init.js"
         test "$NPM_CONFIG_CACHE" = "$PWD/cache/npm"
+        test "$PYTHONPYCACHEPREFIX" = "$PWD/cache/python/pycache"
         test "${NPM_CONFIG_LOGS_DIR-unset}" = "${PROFILE-unset}"
         test "${PIP_CACHE_DIR-unset}" = "${PROFILE-unset}"
         test "${PYTHONUSERBASE-unset}" = "${PROFILE-unset}"
