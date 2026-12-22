@@ -65,7 +65,7 @@ check_env() {
         package_bins="$GOPATH/bin:$CARGO_HOME/bin:$NPM_CONFIG_PREFIX/bin"
         case "$(uname -s):$PATH:" in
             Darwin:*linuxbrew*|Linux:*orbstack*|Linux:*Postgres.app*|Linux:*/opt/homebrew/*) exit 1 ;;
-            Darwin:/Applications/Postgres.app/Contents/Versions/18/bin:*:/opt/homebrew/bin:/opt/homebrew/sbin:"$HOME/.orbstack/bin":"$package_bins":/usr/local/bin:*) ;;
+            Darwin:/Applications/Postgres.app/Contents/Versions/18/bin:*:/opt/homebrew/bin:/opt/homebrew/sbin:"$package_bins":/usr/local/bin:*) ;;
             Linux:*:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:"$package_bins":/usr/local/bin:*) ;;
             Darwin:*|Linux:*) echo "Unexpected platform PATH: $PATH" >&2; exit 1 ;;
         esac

@@ -1,2 +1,3 @@
 [tools]
 container = { version = "latest", os = ["macos"] }
+"github:socktainer/socktainer" = { version = "latest", os = ["macos"], asset_pattern = "socktainer" }

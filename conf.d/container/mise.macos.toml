@@ -4,3 +4,8 @@ scope = "user"
 command = "~/.local/share/mise/installs/container/global/Payload/bin/container system start --enable-kernel-install"
 requires_tools = true
 restart = "never"
+
+[bootstrap.services.socktainer]
+scope = "user"
+command = "~/.local/share/mise/installs/github-socktainer-socktainer/global/socktainer"
+requires_tools = true

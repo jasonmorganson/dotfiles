@@ -44,9 +44,9 @@ set -eu
 [ "$1" != info ] || exit 0
 for arg do
     case "$arg" in
-        type=bind,src=*,dst=/fixture.tar,readonly)
+        type=bind,src=*,dst=/fixture,readonly)
             archive="${arg#type=bind,src=}"
-            archive="${archive%,dst=/fixture.tar,readonly}"
+            archive="${archive%,dst=/fixture,readonly}/source.tar"
             ;;
         EXPECTED_TREE=*) expected_tree="${arg#EXPECTED_TREE=}" ;;
         CODEX_FIXTURE=*) printf '%s\n' "${arg#CODEX_FIXTURE=}" >>"$FIXTURE_RUNS" ;;

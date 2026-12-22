@@ -74,6 +74,23 @@ url_api = "https://api.github.com/repos/BurntSushi/ripgrep/releases/assets/78073
 tree = "windows-v1-sha256:a2b5049cce8413a1e9f86c49e529209030a854c772e3866849f1e145d9c0596a"
 tree_source = "mise-versions"
 
+[[tools."aqua:docker/buildx"]]
+version = "0.33.0"
+backend = "aqua:docker/buildx"
+specifiers = ["latest"]
+
+[tools."aqua:docker/buildx"."platforms.macos-arm64"]
+checksum = "sha256:35dc3303d2ddb20b9490be4f658eb4b08ee6c9b2a5b5a56797f6c8fb20f5f52b"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/buildx/releases/download/v0.33.0/buildx-v0.33.0.darwin-arm64"
+url_api = "https://api.github.com/repos/docker/buildx/releases/assets/385717601"
+
+[tools."aqua:docker/buildx"."platforms.macos-x64"]
+checksum = "sha256:b1b5a38f78311cfed70a0e68096df0e9ed7dd1b1fcd09adbb117d74e3bad6f32"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/buildx/releases/download/v0.33.0/buildx-v0.33.0.darwin-amd64"
+url_api = "https://api.github.com/repos/docker/buildx/releases/assets/385717443"
+
 [[tools."aqua:eza-community/eza"]]
 version = "0.23.5"
 backend = "aqua:eza-community/eza"
@@ -154,6 +171,12 @@ url = "https://github.com/apple/container/releases/download/1.8.0/container-1.8.
 url_api = "https://api.github.com/repos/apple/container/releases/assets/887849179"
 tree = "v1-sha256:fa2f64fcfd92ecf4fa1347ad8ef10a68f254e1f3ddac37c2ee26bf9451394c2d"
 
+[tools.container."platforms.macos-x64"]
+checksum = "sha256:bfa054108ad09e93d338d5a1c3e78eb36b7520893e38650aad47ffefa984fe45"
+checksum_source = "mise-versions"
+url = "https://github.com/apple/container/releases/download/1.8.0/container-1.8.0-installer-signed.pkg"
+url_api = "https://api.github.com/repos/apple/container/releases/assets/887849179"
+
 [[tools.delta]]
 version = "0.25.0"
 backend = "aqua:dandavison/delta"
@@ -207,6 +230,36 @@ url = "https://github.com/dandavison/delta/releases/download/0.25.0/delta-0.25.0
 url_api = "https://api.github.com/repos/dandavison/delta/releases/assets/901668248"
 tree = "windows-v1-sha256:e88b7cb2ea05c31f3457d05c7242c1cb754f65dd6060b57d38ca24aadeacfb87"
 tree_source = "mise-versions"
+
+[[tools.docker-cli]]
+version = "29.4.0"
+backend = "aqua:docker/cli"
+specifiers = ["latest"]
+
+[tools.docker-cli."platforms.macos-arm64"]
+checksum = "sha256:a3a6a503fad49d3a4490bb7b8e1526e448736bc9a65e629fb4e22398b903853d"
+url = "https://download.docker.com/mac/static/stable/aarch64/docker-29.4.0.tgz"
+
+[tools.docker-cli."platforms.macos-x64"]
+checksum = "sha256:202c756a345dd582afcf62a86d7d64089be95675f0e2fac821f189dfe12f9013"
+url = "https://download.docker.com/mac/static/stable/x86_64/docker-29.4.0.tgz"
+
+[[tools.docker-compose]]
+version = "5.8.1"
+backend = "github:docker/compose"
+specifiers = ["latest"]
+
+[tools.docker-compose."platforms.macos-arm64"]
+checksum = "sha256:775ddf9cfad37b21a29dd83707481d3806c2a83ed2139bc5f19543857d341d81"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-darwin-aarch64"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558432"
+
+[tools.docker-compose."platforms.macos-x64"]
+checksum = "sha256:59ddcb7f6a077b2b11b361fca4c62a1de20fd44054ec6c98188c9bb993db4fbb"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-darwin-x86_64"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558431"
 
 [[tools.fnox]]
 version = "1.53.0"
@@ -714,6 +767,26 @@ url_api = "https://api.github.com/repos/reemus-dev/gitnr/releases/assets/5347033
 tree = "v1-sha256:45b297419091b3246832a724a56972ea707df6c9d06e786fb3b0ac5b1680be84;options=95bb03330e563f6c"
 tree_source = "mise-versions"
 
+[[tools."github:socktainer/socktainer"]]
+version = "1.8.0"
+backend = "github:socktainer/socktainer"
+specifiers = ["latest"]
+
+[tools."github:socktainer/socktainer".options]
+asset_pattern = "socktainer"
+
+[tools."github:socktainer/socktainer"."platforms.macos-arm64"]
+checksum = "sha256:ca52d8237bd570fe502760febfe6a7dadf213d535a18fbf0ccac3f71a77bb556"
+checksum_source = "mise-versions"
+url = "https://github.com/socktainer/socktainer/releases/download/v1.8.0/socktainer"
+url_api = "https://api.github.com/repos/socktainer/socktainer/releases/assets/897056644"
+
+[tools."github:socktainer/socktainer"."platforms.macos-x64"]
+checksum = "sha256:ca52d8237bd570fe502760febfe6a7dadf213d535a18fbf0ccac3f71a77bb556"
+checksum_source = "mise-versions"
+url = "https://github.com/socktainer/socktainer/releases/download/v1.8.0/socktainer"
+url_api = "https://api.github.com/repos/socktainer/socktainer/releases/assets/897056644"
+
 [[tools.gitui]]
 version = "0.28.1"
 backend = "aqua:gitui-org/gitui"
@@ -828,6 +901,19 @@ signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 tree = "windows-v1-sha256:f0f0c4c4767f2ef717bdae8dadbba83d85300c1d4d4c7ddb0a0046bca4d2c526;options=8701ec49f0739e1a"
 tree_source = "mise-versions"
+
+[[tools.kubectl]]
+version = "1.38.0"
+backend = "aqua:kubernetes/kubernetes/kubectl"
+specifiers = ["latest"]
+
+[tools.kubectl."platforms.macos-arm64"]
+checksum = "sha256:6a684d35df8804a63611144380b918cbcc0874a316f0c41917fbb1c167b2b978"
+url = "https://dl.k8s.io/v1.38.0/bin/darwin/arm64/kubectl"
+
+[tools.kubectl."platforms.macos-x64"]
+checksum = "sha256:6794699814a5bb1f461b8ce06b6c4edde128273810d683032be8a2a752496f68"
+url = "https://dl.k8s.io/v1.38.0/bin/darwin/amd64/kubectl"
 
 [[tools.node]]
 version = "24.24.0"
