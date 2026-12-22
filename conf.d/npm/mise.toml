@@ -1,2 +1,5 @@
 [env]
 NPM_CONFIG_PREFIX = "{{ xdg_data_home }}/npm"
+
+[dotfiles]
+"~/.npmrc/cache" = { source = "npmrc.ini", template = "tera", merge = true, format = "ini", permissions = "0600" }
