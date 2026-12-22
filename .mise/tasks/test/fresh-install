@@ -140,12 +140,11 @@ test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fi
 "$HOME/.local/bin/mise" exec -- sh -ec '
     test "$(command -v fish)" = /home/linuxbrew/.linuxbrew/bin/fish
     test ! -e "$HOME/.local/share/mise/installs/container"
-    for tool in node npm pnpm; do
-        test "$(command -v "$tool")" = "$("$HOME/.local/bin/mise" which "$tool")"
-    done
-    node --version | grep -E "^v24[.]"
-    test "$(pnpm --version)" = "$("$HOME/.local/bin/mise" current pnpm)"
-    npm --version
+    tools=$("$HOME/.local/bin/mise" current)
+    if echo "$tools" | grep -E "^(node|pnpm) "; then
+        echo "Fresh installs must leave Node and pnpm to projects" >&2
+        exit 1
+    fi
     case "$PATH" in *Postgres.app*|*orbstack*|*/opt/homebrew/*|*/pnpm/bin:*) exit 1 ;; esac
 '
 "$HOME/.local/bin/mise" exec -- sh -ec 'test -n "$LS_COLORS"; vivid --version'

@@ -245,11 +245,9 @@ Mise loads the platform files in `conf.d/path/` through `auto_env`. Linux
 adds Linuxbrew. macOS prioritizes Postgres.app 18 and adds Homebrew
 after managed tools.
 
-Mise installs Node.js 24 (including npm) and pnpm. The shared config requests
-`latest` for pnpm and `mise.lock` pins the version used for fresh installs.
-Projects can select a different pnpm version with `packageManager` in
-`package.json`. The shared PATH leaves
-pnpm's global package directory alone. Machine-specific CLIs such as Vercel
+Declare Node.js and pnpm in the projects that need them. The shared
+configuration sets npm paths but installs neither tool. It leaves pnpm's
+global bin directory off PATH. Machine-specific CLIs such as Vercel
 and Hill Climb stay in local configuration.
 
 ## Shell startup

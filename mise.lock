@@ -915,53 +915,6 @@ url = "https://dl.k8s.io/v1.38.0/bin/darwin/arm64/kubectl"
 checksum = "sha256:6794699814a5bb1f461b8ce06b6c4edde128273810d683032be8a2a752496f68"
 url = "https://dl.k8s.io/v1.38.0/bin/darwin/amd64/kubectl"
 
-[[tools.node]]
-version = "24.24.0"
-backend = "core:node"
-specifiers = ["24"]
-
-[tools.node."platforms.linux-arm64"]
-checksum = "sha256:b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8"
-url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.gz"
-tree = "v1-sha256:868c5df4854587a5259a747dcae6ffd351e0f35eb84843f975025262415186b4"
-tree_source = "mise-versions"
-
-[tools.node."platforms.linux-arm64-musl"]
-checksum = "sha256:95cdad33dd2b3747250d46ff0e043c08be465099690a7d5ce82d077662931049"
-url = "https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-arm64-musl.tar.gz"
-tree = "v1-sha256:4db180913ced3eff3d2d504dc2525d46be62ddec18c803289d79cdb321e18055"
-tree_source = "mise-versions"
-
-[tools.node."platforms.linux-x64"]
-checksum = "sha256:dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937"
-url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz"
-tree = "v1-sha256:a9f23ce5d0a2fd086f1ef1929e0782fcc99970939ee169900525e67e67db9a2d"
-tree_source = "mise-versions"
-
-[tools.node."platforms.linux-x64-musl"]
-checksum = "sha256:88493a09f6c2e5c1d9606b96a8920c09645cef911c90c3a09ef37c9613d3d3f0"
-url = "https://unofficial-builds.nodejs.org/download/release/v24.24.0/node-v24.24.0-linux-x64-musl.tar.gz"
-tree = "v1-sha256:cd86e0bc4e1fc29236dcc37a4e4343a4b8cf37f0098658746863568eb4fbb861"
-tree_source = "mise-versions"
-
-[tools.node."platforms.macos-arm64"]
-checksum = "sha256:a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14"
-url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz"
-tree = "v1-sha256:2f12570f785302994593fa30e1847876e62086aba973c8a5be178592d491e4c8"
-tree_source = "mise-versions"
-
-[tools.node."platforms.macos-x64"]
-checksum = "sha256:584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272"
-url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz"
-tree = "v1-sha256:de6836dcc8a68cc794c17cbd36eb92f85402b2dd8557fb6b45cf63a8e059ab20"
-tree_source = "mise-versions"
-
-[tools.node."platforms.windows-x64"]
-checksum = "sha256:97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc"
-url = "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip"
-tree = "windows-v1-sha256:1fcbb1348edcdc5cd618d6805efe2a4dd19ca4fbd3f5d105be31ce68a12b0a5a"
-tree_source = "mise-versions"
-
 [[tools.pitchfork]]
 version = "2.39.0"
 backend = "packslip:github.com/jdx/pitchfork"
@@ -1003,63 +956,6 @@ signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/relea
 repository_ids = { repository = "899500793" }
 tree = "windows-v1-sha256:c76478e42b0eb68239022efb6fa2b6c5b70c2feabb1601fdf61599230cbecb1c;options=b913ea6e77ea0b58"
 tree_source = "mise-versions"
-
-[[tools.pnpm]]
-version = "12.30.1"
-backend = "aqua:pnpm/pnpm"
-specifiers = ["latest"]
-
-[tools.pnpm."platforms.linux-arm64"]
-checksum = "sha256:678a1e17b3c7e2c47222b6b0c64e461bac9aa5a392c093fe86842591a9c48322"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790867"
-provenance = "github-attestations"
-tree = "v1-sha256:e72b43ebb21f932fcfb00224a8112bd95dd2969183d98f8e300cb7bb9d55a329"
-tree_source = "mise-versions"
-
-[tools.pnpm."platforms.linux-arm64-musl"]
-checksum = "sha256:b9fb727a2d2c80d114a078b6d9af53b64c789eced10dd948e632128b173cc95b"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-arm64-musl.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790873"
-provenance = "github-attestations"
-tree = "v1-sha256:ba38185c4f86d8a2cda8215fe35cc9a901aca21aff3a6bb3e78a0fd174b5387c"
-tree_source = "mise-versions"
-
-[tools.pnpm."platforms.linux-x64"]
-checksum = "sha256:49bb526fbc273538be733746d044ac016f20b12c74bf57dd35f5296c433ca2c2"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790856"
-provenance = "github-attestations"
-tree = "v1-sha256:f1c31b3a4f8ae3a1664cf1a8280c743cd4fd1e38ecbb95fe08c486446e8dcaa8"
-
-[tools.pnpm."platforms.linux-x64-musl"]
-checksum = "sha256:c59267a416546864ad3a7b9497c3d5b012114a7e944570524b15f71a407bd6ff"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790863"
-provenance = "github-attestations"
-tree = "v1-sha256:f36e7edfdfd0406bc8f2db2a09514c0f2d910cf9ad6e4c2cb213a6d4a6cd9ed8"
-tree_source = "mise-versions"
-
-[tools.pnpm."platforms.macos-arm64"]
-checksum = "sha256:b122680cd2a0c6278567d03318348d4bc7236f59d51b4e875ee433386a6df747"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790862"
-provenance = "github-attestations"
-tree = "v1-sha256:bdc27c456547f2e9db1eca6314699f730244e51d820958ad94f27abe2f34ff79"
-
-[tools.pnpm."platforms.macos-x64"]
-checksum = "sha256:5b56f33892e5d6434375d93cab0b010333f169f4379605541867fcaafb79240c"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790857"
-provenance = "github-attestations"
-tree = "v1-sha256:6f1aaeb1a5b6761dee26b52ed408d66c510ea6d059508f2ebe31901dcb075947"
-
-[tools.pnpm."platforms.windows-x64"]
-checksum = "sha256:90e7697be80a6ccc0d34cdd5cf69594060979a920553e4e0f8459edb44cd05ac"
-url = "https://github.com/pnpm/pnpm/releases/download/v12.30.1/pnpm-win32-x64.zip"
-url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/894790860"
-provenance = "github-attestations"
-tree = "windows-v1-sha256:78b634451ffc81b87c22e65fa28ba8a896e865c0bfffb776b78fc3d586103178"
 
 [[tools.starship]]
 version = "1.28.0"
