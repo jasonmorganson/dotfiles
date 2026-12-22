@@ -69,6 +69,9 @@ for folder in bash fish git nushell pitchfork readline ssh zsh; do
             */mise.toml|*/shell|*/tasks|*/autoload) continue ;;
             */git/includes) test -s home/.config/git/includes; continue ;;
             */git/profiles) cmp "$source/local" home/.config/git/local; cmp "$source/codespaces" home/.config/git/codespaces; continue ;;
+            */completion.bash)
+                grep -Eq 'source "(/opt/homebrew|/home/linuxbrew/\.linuxbrew)/etc/profile.d/bash_completion.sh"' home/.config/bash/conf.d/05-completion.bash
+                continue ;;
             */history.bash) cmp "$source" home/.config/bash/conf.d/10-history.bash; continue ;;
             */preferences.zsh) cmp "$source" home/.config/zsh/conf.d/99-preferences.zsh; continue ;;
             */fish/*) target=".config/fish/conf.d" ;;
