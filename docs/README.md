@@ -156,6 +156,10 @@ dotfiles
 `dotfiles` (`mise bootstrap --update`) to fast-forward the adopted checkout
 and reapply the configuration. Both commands use mise’s default prompts.
 
+Run `mise status` for an offline summary of
+the current directory’s configuration, installed and missing tools, tasks
+and lockfiles. Run it from your home directory to check the adopted setup.
+
 The installer and the `dotfiles` alias leave conflicting dotfiles for review.
 Use `mise bootstrap --dry-run` to inspect pending changes. Mise merges
 only `credHelpers["ghcr.io"]` into `~/.config/docker/config.json`.
@@ -211,6 +215,17 @@ and its installation path with `container system status`.
 The agent uses Mise's default data directory and the global tool link. After
 upgrading, wait for workloads to finish before running `container system stop`
 and `container system start` to load the new server and plugins.
+
+Run `mise bootstrap services status` to inspect user LaunchAgents. Mise can
+report `apple-container` as stopped after a successful launch, so use
+`container system status` to check the running server.
+
+Preview changes to the Apple Container agent.
+Omit `--dry-run` to apply the changes.
+
+```sh
+mise bootstrap services apply --dry-run apple-container
+```
 
 ### Docker Compose
 
