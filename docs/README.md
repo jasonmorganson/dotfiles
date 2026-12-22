@@ -216,15 +216,16 @@ The agent uses Mise's default data directory and the global tool link. After
 upgrading, wait for workloads to finish before running `container system stop`
 and `container system start` to load the new server and plugins.
 
-Run `mise bootstrap services status` to inspect user LaunchAgents. Mise can
+Run `mise bootstrap services status` to inspect both LaunchAgents. Mise can
 report `apple-container` as stopped after a successful launch, so use
 `container system status` to check the running server.
 
-Preview changes to the Apple Container agent.
-Omit `--dry-run` to apply the changes.
+Preview changes to either agent independently with the commands below.
+Remove `--dry-run` to apply changes to just the named agent.
 
 ```sh
 mise bootstrap services apply --dry-run apple-container
+mise bootstrap services apply --dry-run socktainer
 ```
 
 Mise starts Socktainer at login through `dev.mise.socktainer`. Run
