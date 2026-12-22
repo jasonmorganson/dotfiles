@@ -227,6 +227,11 @@ Omit `--dry-run` to apply the changes.
 mise bootstrap services apply --dry-run apple-container
 ```
 
+Mise starts Socktainer at login through `dev.mise.socktainer`. Run
+`docker context use socktainer` once to select its Docker API, then verify
+with `docker info`. On macOS, Mise installs the Docker CLI and kubectl
+and links Compose and Buildx into `~/.config/docker/cli-plugins`.
+
 ### Docker Compose
 
 `docker-compose run dotfiles`
@@ -236,8 +241,8 @@ mise bootstrap services apply --dry-run apple-container
 The shared PATH puts `~/.local/bin` first among user directories. Go, Cargo
 and npm bins follow Mise-managed tools, in that order.
 Mise loads the platform files in `conf.d/path/` through `auto_env`. Linux
-adds Linuxbrew. macOS prioritizes Postgres.app 18 and adds Homebrew and
-OrbStack after managed tools.
+adds Linuxbrew. macOS prioritizes Postgres.app 18 and adds Homebrew
+after managed tools.
 
 Every bootstrap installs Node.js 24 (including npm) and pnpm 9.0.0 through
 Mise. The lockfile pins the resolved versions. The shared PATH leaves

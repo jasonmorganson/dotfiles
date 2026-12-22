@@ -3,3 +3,14 @@
 
 [tools]
 "github:bradschwartz/docker-credential-ghcr-login" = "latest"
+docker-cli = { version = "latest", os = ["macos"] }
+
+[tools.docker-compose]
+version = "latest"
+os = ["macos"]
+postinstall = { run = 'mkdir -p "$HOME/.config/docker/cli-plugins" && ln -sfn "$MISE_TOOL_INSTALL_PATH/docker-compose" "$HOME/.config/docker/cli-plugins/docker-compose"', when = "always" }
+
+[tools."aqua:docker/buildx"]
+version = "latest"
+os = ["macos"]
+postinstall = { run = 'mkdir -p "$HOME/.config/docker/cli-plugins" && ln -sfn "$MISE_TOOL_INSTALL_PATH/docker-cli-plugin-docker-buildx" "$HOME/.config/docker/cli-plugins/docker-buildx"', when = "always" }

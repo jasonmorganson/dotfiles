@@ -12,6 +12,7 @@ esac
 
 fixture_root="$(mktemp -d)"
 trap 'rm -rf "$fixture_root"' EXIT
+mkdir "$fixture_root/input"
 source_revision="$(git -C "$repo_root" rev-parse HEAD)"
 
 snapshot_worktree() (
@@ -47,7 +48,7 @@ snapshot_worktree() (
         snapshot_git --literal-pathspecs add --pathspec-from-file="$fixture_root/new-paths" --pathspec-file-nul
     fi
     tree="$(snapshot_git write-tree)"
-    snapshot_git archive --format=tar "$tree" >"$fixture_root/source.tar"
+    snapshot_git archive --format=tar "$tree" >"$fixture_root/input/source.tar"
     snapshot_git show "$tree:.mise/tasks/test/fixtures/public-installer-url" >"$fixture_root/installer-url"
     printf '%s\n' "$tree"
 )
@@ -58,7 +59,7 @@ case "${CI:-}" in
         ;;
     *)
         expected_tree="$(git -C "$repo_root" rev-parse "$source_revision^{tree}")"
-        git -C "$repo_root" archive --format=tar "$source_revision" >"$fixture_root/source.tar"
+        git -C "$repo_root" archive --format=tar "$source_revision" >"$fixture_root/input/source.tar"
         git -C "$repo_root" show "$source_revision:.mise/tasks/test/fixtures/public-installer-url" >"$fixture_root/installer-url"
         ;;
 esac
@@ -67,7 +68,7 @@ docker info >/dev/null
 
 for codex_fixture in absent symlink; do
     docker run --rm -i --user vscode \
-        --mount "type=bind,src=$fixture_root/source.tar,dst=/fixture.tar,readonly" \
+        --mount "type=bind,src=$fixture_root/input,dst=/fixture,readonly" \
         --env HOME=/home/vscode \
         --env CODEX_FIXTURE="$codex_fixture" \
         --env EXPECTED_TREE="$expected_tree" \
@@ -79,7 +80,7 @@ set -o pipefail
 # unattended install can exercise the real login-shell bootstrap step.
 sudo sed -i '1i auth sufficient pam_permit.so' /etc/pam.d/chsh
 mkdir /tmp/source
-tar -xf /fixture.tar -C /tmp/source
+tar -xf /fixture/source.tar -C /tmp/source
 git -C /tmp/source init --quiet
 git -C /tmp/source add --force --all
 git -C /tmp/source -c user.name=Fixture -c user.email=fixture@example.test commit --quiet -m Fixture
