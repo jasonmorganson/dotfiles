@@ -1,8 +1,9 @@
-min_version = "2026.12.7"
+min_version = "2026.12.12"
 
 [settings]
 activate_aggressive = true
 experimental = true
+verify_installs = true
 
 [settings.self_update]
 auto = true

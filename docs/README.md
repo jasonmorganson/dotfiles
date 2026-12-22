@@ -165,7 +165,7 @@ Mise 2026.12.7 requires a literal target for JSON merges. With a custom
 `XDG_CONFIG_HOME`, the merge still targets `~/.config/docker/config.json`.
 The custom Docker directory remains untouched.
 
-Bootstrap requires mise v2026.12.7 or newer. On macOS, it installs the Xcode
+Bootstrap requires mise v2026.12.12 or newer. On macOS, it installs the Xcode
 Command Line Tools before packages when they are missing; this may require sudo.
 Preview Git settings changes
 with `mise bootstrap settings apply git --dry-run`.
