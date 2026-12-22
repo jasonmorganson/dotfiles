@@ -37,4 +37,5 @@ test("reject downgrades, pin changes, incompatible majors and lost coverage", ()
   expect(() => updates(old, tool("2.10.0", "2"))).toThrow("constraint");
   expect(() => updates(old, next.replace("linux-x64", "macos-x64"))).toThrow("Removed");
   expect(() => updates(old, next.replace("checksum", "other"))).toThrow("Missing");
+  expect(() => updates(old + 'tree = "old-digest"\n', next)).toThrow("Missing tree");
 });

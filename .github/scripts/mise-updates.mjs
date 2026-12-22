@@ -29,7 +29,7 @@ export function updates(before, after) {
     assert.deepEqual(current.specifiers, tool.specifiers, `Changed constraint for ${name}`);
     for (const platform of Object.keys(tool).filter(k => k.startsWith("platforms."))) {
       assert(current[platform], `Removed ${name} ${platform}`);
-      for (const field of ["checksum", "url"]) {
+      for (const field of ["checksum", "url", "tree"]) {
         if (tool[platform][field]) assert(current[platform][field], `Missing ${field} for ${name} ${platform}`);
       }
     }
