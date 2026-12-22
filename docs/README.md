@@ -245,8 +245,10 @@ Mise loads the platform files in `conf.d/path/` through `auto_env`. Linux
 adds Linuxbrew. macOS prioritizes Postgres.app 18 and adds Homebrew
 after managed tools.
 
-Every bootstrap installs Node.js 24 (including npm) and pnpm 9.0.0 through
-Mise. The lockfile pins the resolved versions. The shared PATH leaves
+Mise installs Node.js 24 (including npm) and pnpm. The shared config requests
+`latest` for pnpm and `mise.lock` pins the version used for fresh installs.
+Projects can select a different pnpm version with `packageManager` in
+`package.json`. The shared PATH leaves
 pnpm's global package directory alone. Machine-specific CLIs such as Vercel
 and Hill Climb stay in local configuration.
 

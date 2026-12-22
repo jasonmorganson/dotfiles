@@ -144,7 +144,7 @@ test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fi
         test "$(command -v "$tool")" = "$("$HOME/.local/bin/mise" which "$tool")"
     done
     node --version | grep -E "^v24[.]"
-    test "$(pnpm --version)" = 9.0.0
+    test "$(pnpm --version)" = "$("$HOME/.local/bin/mise" current pnpm)"
     npm --version
     case "$PATH" in *Postgres.app*|*orbstack*|*/opt/homebrew/*|*/pnpm/bin:*) exit 1 ;; esac
 '
