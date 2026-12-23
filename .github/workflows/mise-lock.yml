@@ -29,7 +29,7 @@ jobs:
           install: false
           cache: false
       - uses: oven-sh/setup-bun@v2
-      - name: Resolve and validate shared updates
+      - name: Resolve, audit and validate shared updates
         id: resolve
         env:
           MISE_CONFIG_DIR: ${{ github.workspace }}
@@ -40,11 +40,8 @@ jobs:
           bun .github/scripts/mise-updates.mjs "$RUNNER_TEMP/updates.md"
           if test -s "$RUNNER_TEMP/updates.md"; then
             mise lock --global --check --platform macos-arm64,linux-x64
-            cat "$RUNNER_TEMP/updates.md" >> "$GITHUB_STEP_SUMMARY"
             cp mise.lock "$RUNNER_TEMP/mise.lock"
             echo 'changed=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'No eligible tool updates.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@v7
         if: steps.resolve.outputs.changed == 'true'

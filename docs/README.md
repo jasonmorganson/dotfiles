@@ -325,3 +325,11 @@ the PR to start the standard test suite.
 Review the version table, lockfile diff and test results before merging
 manually. The updater replaces its own branch on subsequent updates.
 Keep unrelated work on another branch.
+
+The updater runs `mise audit --json` on the explicit backend and version
+pairs in the shared lockfile for both platforms. It compares the proposed
+versions with the baseline by backend and advisory ID. The Actions summary
+lists introduced, resolved and remaining advisories and unchecked tools,
+even when no update is eligible. Update PRs include the same report.
+New advisories or a failed audit stop publication. Existing findings and
+unsupported tools remain visible for review.

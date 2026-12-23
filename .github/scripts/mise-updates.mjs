@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 
 // Mise writes one table per tool and option set, including distinct platform
 // selectors for some GitHub tools. Keep unrelated metadata and skills intact.
@@ -51,12 +51,67 @@ export function updates(before, after) {
   return { lock, summary };
 }
 
+// Explicit requests include macOS-only tools on the Linux updater runner.
+export function audit(lock, run = spawnSync) {
+  const requests = new Set();
+  for (const { tool } of entries(lock).values()) {
+    requests.add(`${tool.backend}@${tool.version}`);
+  }
+  assert(requests.size, "Cannot audit an empty lockfile");
+  const { status, stdout, error } = run("mise", ["audit", "--json", ...requests], {
+    encoding: "utf8", stdio: ["ignore", "pipe", "inherit"],
+  });
+  if (error) throw error;
+  const { vulnerabilities, unchecked } = JSON.parse(stdout);
+  assert(Array.isArray(vulnerabilities) && Array.isArray(unchecked), "Invalid audit report");
+  // Mise exits 1 for findings as well as errors. Require a consistent report.
+  assert.equal(status, vulnerabilities.length ? 1 : 0, "Mise audit failed");
+  for (const row of [...vulnerabilities, ...unchecked]) {
+    assert(requests.has(`${row.tool}@${row.version}`), "Unexpected audit target");
+  }
+  const findings = new Map();
+  for (const { tool, version, id } of vulnerabilities) {
+    assert(typeof id === "string" && /^[\w.-]+$/.test(id), "Invalid advisory ID");
+    findings.set(`${tool}:${id}`, `\`${tool}@${version}\` [${id}](https://osv.dev/vulnerability/${id})`);
+  }
+  return { findings, unchecked };
+}
+
+export function auditSummary(before, after) {
+  const introduced = [], remaining = [], resolved = [];
+  for (const [key, item] of after.findings) {
+    (before.findings.has(key) ? remaining : introduced).push(item);
+  }
+  for (const [key, item] of before.findings) {
+    if (!after.findings.has(key) && !after.unchecked.some(r => key.startsWith(r.tool + ":"))) {
+      resolved.push(item);
+    }
+  }
+  const lines = ["## Vulnerability audit", ""];
+  const groups = {
+    Introduced: introduced,
+    Resolved: resolved,
+    Remaining: remaining,
+    Unchecked: after.unchecked.map(r => `\`${r.tool}@${r.version}\``),
+  };
+  for (const [label, items] of Object.entries(groups)) {
+    lines.push(`**${label} (${items.length})**`, ...items.sort().map(item => `- ${item}`), "");
+  }
+  return { report: lines.join("\n"), blocked: introduced.length > 0 };
+}
+
 if (import.meta.main) {
   const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
   assert.equal(git("status", "--porcelain", "-uall", "--", ".", ":(exclude)mise.lock"), "",
     "Unexpected changes outside mise.lock");
-  const { lock, summary } = updates(git("show", "HEAD:mise.lock"), readFileSync("mise.lock", "utf8"));
+  const before = git("show", "HEAD:mise.lock");
+  const { lock, summary } = updates(before, readFileSync("mise.lock", "utf8"));
   writeFileSync("mise.lock", lock);
-  writeFileSync(process.argv[2], summary);
-  console.log(summary || "No eligible tool updates.");
+  const baseline = audit(before);
+  const { report, blocked } = auditSummary(baseline, summary ? audit(lock) : baseline);
+  const body = (summary || "No eligible tool updates.\n") + "\n" + report;
+  console.log(body);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, body);
+  assert(!blocked, "New vulnerabilities detected. Publication blocked.");
+  writeFileSync(process.argv[2], summary ? body : "");
 }

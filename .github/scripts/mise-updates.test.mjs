@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { updates } from "./mise-updates.mjs";
+import { audit, auditSummary, updates } from "./mise-updates.mjs";
 
 function tool(version, specifier = "latest") {
   return `[[tools.example]]
@@ -38,4 +38,50 @@ test("reject downgrades, pin changes, incompatible majors and lost coverage", ()
   expect(() => updates(old, next.replace("linux-x64", "macos-x64"))).toThrow("Removed");
   expect(() => updates(old, next.replace("checksum", "other"))).toThrow("Missing");
   expect(() => updates(old + 'tree = "old-digest"\n', next)).toThrow("Missing tree");
+});
+
+function report(version, ids) {
+  const vulnerabilities = ids.map(id => ({ tool: "github:example/tool", version, id }));
+  return audit(tool(version), () => ({
+    status: ids.length ? 1 : 0, stdout: JSON.stringify({ vulnerabilities, unchecked: [] }),
+  }));
+}
+
+test("audit explicit backends across platforms once per locked version", () => {
+  const mac = tool("2.0.0").replace("linux-x64", "macos-arm64");
+  const other = tool("1.0.0").replaceAll("tools.example", "tools.other")
+    .replace("github:example/tool", "conda:eza");
+  const result = audit(mac + other, (cmd, args) => {
+    expect(cmd).toBe("mise");
+    expect(args).toEqual(["audit", "--json", "github:example/tool@2.0.0", "conda:eza@1.0.0"]);
+    return { status: 0, stdout: JSON.stringify({
+      vulnerabilities: [], unchecked: [{ tool: "conda:eza", version: "1.0.0" }],
+    }) };
+  });
+  expect(auditSummary(result, result).report).toContain("conda:eza@1.0.0");
+});
+
+test("only newly introduced advisories block publication, even at equal counts", () => {
+  const old = report("1.0.0", ["CVE-old", "CVE-same"]);
+  const next = report("2.0.0", ["CVE-new", "CVE-same"]);
+  const result = auditSummary(old, next);
+  expect(result.blocked).toBe(true);
+  for (const label of ["Introduced", "Resolved", "Remaining"]) {
+    expect(result.report).toContain(label + " (1)");
+  }
+  expect(auditSummary(old, old).blocked).toBe(false);
+  expect(auditSummary(old, report("2.0.0", ["CVE-same"])).blocked).toBe(false);
+  expect(auditSummary(old, report("2.0.0", [])).blocked).toBe(false);
+});
+
+test("fail closed on audit errors or incomplete reports", () => {
+  for (const stdout of ["", "{}", '{"vulnerabilities":[],"unchecked":[]}']) {
+    expect(() => audit(tool("1.0.0"), () => ({ status: 1, stdout }))).toThrow();
+  }
+});
+
+test("lost audit coverage is not a resolution", () => {
+  const before = report("1.0.0", ["CVE-old"]);
+  const after = { findings: new Map(), unchecked: [{ tool: "github:example/tool", version: "2.0.0" }] };
+  expect(auditSummary(before, after).report).toContain("Resolved (0)");
 });
