@@ -46,9 +46,12 @@ apply_files() {
         MISE_CONFIG_DIR="$fixture_root/config" \
         TRACE="$fixture_root/trace" MISE_DATA_DIR="$fixture_root/data" \
         MISE_TRUSTED_CONFIG_PATHS="$fixture_root/config" \
-        "$mise_bin" bootstrap --only files,dotfiles --yes --prune-dotfiles </dev/null
+        "$mise_bin" bootstrap --only files,ssh,dotfiles --yes --prune-dotfiles </dev/null
 }
 
+mkdir -m 700 home/.ssh
+echo 'Host personal.example' >home/.ssh/config
+echo '    Port 2222' >>home/.ssh/config
 for pass in 1 2; do
     apply_files
     if [ "$pass" = 1 ]; then
@@ -57,9 +60,18 @@ for pass in 1 2; do
         grep -Fq '"auths"' "$docker"
         grep -Fq '"desktop"' "$docker"
         cp "$docker" "$fixture_root/merged.json"
+        cp home/.ssh/config ssh-first
     fi
 done
 cmp "$docker" "$fixture_root/merged.json"
+cmp home/.ssh/config ssh-first
+ssh -G -F home/.ssh/config personal.example | grep -qx 'port 2222'
+ssh -G -F home/.ssh/config github.com >github-settings
+grep -qx 'hostname ssh.github.com' github-settings
+grep -qx 'port 443' github-settings
+grep -qx 'user git' github-settings
+grep -qx 'identitiesonly yes' github-settings
+grep -Eq '^userknownhostsfile .*/\.config/ssh/known_hosts .*/\.ssh/known_hosts$' github-settings
 test ! -L home/.docker
 grep -Fxq preserve home/.docker/config.json
 
@@ -75,7 +87,6 @@ for folder in bash fish git nushell pitchfork readline ssh zsh; do
             */history.bash) cmp "$source" home/.config/bash/conf.d/10-history.bash; continue ;;
             */preferences.zsh) cmp "$source" home/.config/zsh/conf.d/99-preferences.zsh; continue ;;
             */fish/*) target=".config/fish/conf.d" ;;
-            */ssh/config) target=".ssh" ;;
             *) target=".config/$folder" ;;
         esac
         diff -r "$source" "$fixture_root/home/$target/$(basename "$source")"

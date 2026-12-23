@@ -1,8 +1,23 @@
 [bootstrap.directories]
 "~/.ssh" = { mode = "0700" }
 
+[bootstrap.ssh.config."github.com"]
+hostname = "ssh.github.com"
+port = 443
+user = "git"
+identities_only = true
+
 [dotfiles]
-"~/.config/ssh/github.conf" = { source = "github.conf", mode = "copy" }
 "~/.config/ssh/known_hosts" = { source = "known_hosts", mode = "copy" }
-"~/.config/ssh/mac.conf" = { source = "mac.conf", mode = "copy" }
-"~/.ssh/config" = { source = "config", mode = "copy" }
+
+# These OpenSSH options have no bootstrap.ssh.config fields.
+[dotfiles."~/.ssh/config/ssh-options"]
+block = """
+Host github.com
+    UserKnownHostsFile ~/.config/ssh/known_hosts ~/.ssh/known_hosts
+
+Host *
+    IgnoreUnknown UseKeychain,AddKeysToAgent
+    UseKeychain yes
+    AddKeysToAgent yes
+"""

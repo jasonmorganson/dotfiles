@@ -114,6 +114,12 @@ an existing file path or colon-separated list. npm keeps logs under its
 cache by default. pip and Python choose their own cache and user install
 locations. Existing files stay in place.
 
+Mise manages GitHub SSH over port 443 in `~/.ssh/config`. A separate
+managed block preserves both known-hosts files and macOS Keychain support.
+Keep personal entries outside both blocks. After bootstrap, older installs
+can retain the legacy `Include ~/.config/ssh/*.conf` line. Check for local
+overrides before retiring the old `github.conf` and `mac.conf` copies.
+
 SSH uses the terminal type supplied by the client for interactive sessions.
 After updating an existing installation, check `~/.config/ssh/term.conf`.
 If it contains only the old `Host *` rule setting `SetEnv TERM=xterm-256color`,
