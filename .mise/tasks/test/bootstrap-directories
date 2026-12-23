@@ -64,6 +64,15 @@ for pass in 1 2; do
     fi
 done
 cmp "$docker" "$fixture_root/merged.json"
+# Exercise the same registration on Apple's Bash 3.2 and modern Bash.
+mkdir -p brew/opt/bash-completion/etc
+echo 'complete -o nosort -F _fixture fixture' >brew/opt/bash-completion/etc/bash_completion
+sed 's|{{ system_brew_prefix }}|./brew|g' "$repo_root/conf.d/bash/completion.bash" >completion.bash
+/bin/bash --noprofile --norc -ic '
+    source ./completion.bash
+    [[ $(type -t complete) == builtin ]] || exit 1
+    complete -p fixture | grep -q -- "-F _fixture fixture"
+' </dev/null
 cmp home/.ssh/config ssh-first
 ssh -G -F home/.ssh/config personal.example | grep -qx 'port 2222'
 ssh -G -F home/.ssh/config github.com >github-settings
