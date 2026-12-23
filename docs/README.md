@@ -333,3 +333,16 @@ lists introduced, resolved and remaining advisories and unchecked tools,
 even when no update is eligible. Update PRs include the same report.
 New advisories or a failed audit stop publication. Existing findings and
 unsupported tools remain visible for review.
+
+## Shared tool inventory
+
+Download `mise-sbom-Linux-X64` or `mise-sbom-macOS-ARM64` from the
+**Test install script** workflow run for a commit on `main`. Ubuntu 24.04
+and macOS 15 each publish `mise.cdx.json` for 90 days. macOS 26 still
+tests installation without publishing a duplicate inventory.
+
+Each CycloneDX 1.6 file lists the shared Mise tools selected on that
+platform. Download metadata can cover other locked platforms. The inventory
+excludes Homebrew packages and libraries bundled inside tools. To reproduce
+it from a clean checkout on the same platform, run
+`MISE_CONFIG_DIR="$PWD" mise sbom > mise.cdx.json`.

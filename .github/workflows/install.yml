@@ -43,3 +43,16 @@ jobs:
     - name: Verify login shell on macOS
       if: runner.os == 'macOS'
       run: test "$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')" = "$(brew --prefix)/bin/fish"
+    - name: Generate shared Mise tool SBOM
+      if: matrix.platform != 'macos-26'
+      env:
+        MISE_CONFIG_DIR: ${{ github.workspace }}
+      run: ~/.local/bin/mise sbom > "$RUNNER_TEMP/mise.cdx.json"
+    - name: Publish shared Mise tool SBOM
+      if: matrix.platform != 'macos-26'
+      uses: actions/upload-artifact@v7
+      with:
+        name: mise-sbom-${{ runner.os }}-${{ runner.arch }}
+        path: ${{ runner.temp }}/mise.cdx.json
+        if-no-files-found: error
+        retention-days: 90
