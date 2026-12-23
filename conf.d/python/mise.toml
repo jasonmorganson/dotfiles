@@ -1,7 +1,2 @@
 [env]
-MPLCONFIGDIR = "{{ xdg_config_home }}/matplotlib"
 PYTHONPYCACHEPREFIX = "{{ xdg_cache_home }}/python/pycache"
-
-[shell_alias]
-py = "python"
-pip = "python -m pip"
