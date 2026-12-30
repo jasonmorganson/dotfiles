@@ -85,3 +85,17 @@ test("lost audit coverage is not a resolution", () => {
   const after = { findings: new Map(), unchecked: [{ tool: "github:example/tool", version: "2.0.0" }] };
   expect(auditSummary(before, after).report).toContain("Resolved (0)");
 });
+
+for (const field of ["signer", "provenance"]) {
+  test(`preserve pinned ${field} across the whole update batch`, () => {
+    const other = version => tool(version).replaceAll("tools.example", "tools.other");
+    const old = tool("1.0.0") + other("1.0.0");
+    const next = tool("2.0.0") + other("2.0.0").replace("digest", "new-digest");
+    const pin = `${field} = "trusted"\n`;
+    for (const change of ["", `${field} = "other"\n`]) {
+      expect(() => updates(old + pin, next + change)).toThrow(`${field} for other platforms.linux-x64`);
+    }
+    expect(updates(old, next + pin).lock).toBe(next + pin);
+    expect(updates(old + pin, next + pin).lock).toBe(next + pin);
+  });
+}

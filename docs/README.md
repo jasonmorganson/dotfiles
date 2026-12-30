@@ -346,3 +346,8 @@ platform. Download metadata can cover other locked platforms. The inventory
 excludes Homebrew packages and libraries bundled inside tools. To reproduce
 it from a clean checkout on the same platform, run
 `MISE_CONFIG_DIR="$PWD" mise sbom > mise.cdx.json`.
+
+The updater blocks the whole batch if a platform loses a pinned signer or
+provenance method, or if either value changes. Check the Actions summary
+for the tool, platform and field. Review legitimate signer changes separately.
+New verification metadata and new releases with updated checksums are allowed.

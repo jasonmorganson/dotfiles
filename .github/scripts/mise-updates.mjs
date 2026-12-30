@@ -32,6 +32,11 @@ export function updates(before, after) {
       for (const field of ["checksum", "url", "tree"]) {
         if (tool[platform][field]) assert(current[platform][field], `Missing ${field} for ${name} ${platform}`);
       }
+      for (const field of ["signer", "provenance"]) {
+        const pinned = tool[platform][field];
+        assert(!pinned || current[platform][field] === pinned,
+          `Missing or changed ${field} for ${name} ${platform}`);
+      }
     }
     if (tool.version === current.version) continue;
     assert(tool.specifiers.every(s => s === "latest" ||
@@ -105,7 +110,16 @@ if (import.meta.main) {
   assert.equal(git("status", "--porcelain", "-uall", "--", ".", ":(exclude)mise.lock"), "",
     "Unexpected changes outside mise.lock");
   const before = git("show", "HEAD:mise.lock");
-  const { lock, summary } = updates(before, readFileSync("mise.lock", "utf8"));
+  let result;
+  try {
+    result = updates(before, readFileSync("mise.lock", "utf8"));
+  } catch (error) {
+    if (process.env.GITHUB_STEP_SUMMARY) {
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Update blocked\n\n${error.message}\n`);
+    }
+    throw error;
+  }
+  const { lock, summary } = result;
   writeFileSync("mise.lock", lock);
   const baseline = audit(before);
   const { report, blocked } = auditSummary(baseline, summary ? audit(lock) : baseline);
