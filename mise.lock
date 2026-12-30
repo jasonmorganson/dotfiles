@@ -91,37 +91,54 @@ checksum_source = "mise-versions"
 url = "https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.darwin-amd64"
 url_api = "https://api.github.com/repos/docker/buildx/releases/assets/769871908"
 
-[[tools."aqua:eza-community/eza"]]
-version = "0.23.5"
-backend = "aqua:eza-community/eza"
+[[tools."aqua:lsd-rs/lsd"]]
+version = "1.2.0"
+backend = "aqua:lsd-rs/lsd"
 specifiers = ["latest"]
 
-[tools."aqua:eza-community/eza"."platforms.linux-arm64"]
-checksum = "sha256:40b87ae8628aa2ff0f0d2dc24ab52f689631366385c3da630bae745671fd71ec"
-url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228867"
-tree = "v1-sha256:82d1b0c6ba003efd0cab49fedc70137fe565c394209d212a68104a77f9b64213"
-tree_source = "mise-versions"
-
-[tools."aqua:eza-community/eza"."platforms.linux-arm64-musl"]
-checksum = "sha256:40b87ae8628aa2ff0f0d2dc24ab52f689631366385c3da630bae745671fd71ec"
+[tools."aqua:lsd-rs/lsd"."platforms.linux-arm64"]
+checksum = "sha256:48c069cf73a8ed0851f366afeac86e3a9b7db416133f45d033d31d123f819f26"
 checksum_source = "mise-versions"
-url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228867"
-tree = "v1-sha256:82d1b0c6ba003efd0cab49fedc70137fe565c394209d212a68104a77f9b64213"
+url = "https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd-v1.2.0-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/lsd-rs/lsd/releases/assets/303319672"
+tree = "v1-sha256:b86a0bf5992724bc325f80a6d46904bcf922f745e321b0ffa75abb73b938c2da"
+
+[tools."aqua:lsd-rs/lsd"."platforms.linux-arm64-musl"]
+checksum = "sha256:642ecb1a763b9f790a99c83a1445c117a6813ed4edb5d498d4420423c6353eb8"
+checksum_source = "mise-versions"
+url = "https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd-v1.2.0-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/lsd-rs/lsd/releases/assets/303319949"
+tree = "v1-sha256:afb45af8fe433fba387bac0295f112b05f4d2a4fee7dfbddd7c7f3b21895af6a"
+
+[tools."aqua:lsd-rs/lsd"."platforms.linux-x64"]
+checksum = "sha256:57d3b5859254adcfb8374ce98159cca97a14959997d2ae1176d2cff59556d829"
+checksum_source = "mise-versions"
+url = "https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd-v1.2.0-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/lsd-rs/lsd/releases/assets/303319829"
+tree = "v1-sha256:364c3153ee1608fd874dcd0c0e21995eb7c86eea6bca6166f3e9bdc48f7c2dac"
 tree_source = "mise-versions"
 
-[tools."aqua:eza-community/eza"."platforms.linux-x64"]
-checksum = "sha256:e06eebab74b73d6b7d51a796a353824b001bea82df077706382e100815d28904"
-url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228890"
+[tools."aqua:lsd-rs/lsd"."platforms.linux-x64-musl"]
+checksum = "sha256:77849da1210336534258551a581401ba19ae6b8d7b66a2a1feff148ad41e3814"
+checksum_source = "mise-versions"
+url = "https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd-v1.2.0-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/lsd-rs/lsd/releases/assets/303319745"
+tree = "v1-sha256:69a9bd2a473b8afbdb1a5c208fb5309587286c8394534b46678c73a72d284dd2"
 
-[tools."aqua:eza-community/eza"."platforms.linux-x64-musl"]
-checksum = "sha256:e06eebab74b73d6b7d51a796a353824b001bea82df077706382e100815d28904"
-url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228890"
-tree = "v1-sha256:35a6cdc3fe4fe44f08aee2ee916f87368ae9a288219e56d69ae54f5a392590a3"
+[tools."aqua:lsd-rs/lsd"."platforms.macos-arm64"]
+checksum = "sha256:9e34a5d392ff913302098aad0543dafa1883c531eaf229b82f086c3fca675e3e"
+checksum_source = "mise-versions"
+url = "https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd-v1.2.0-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/lsd-rs/lsd/releases/assets/303319340"
+tree = "v1-sha256:f42df7106fcac2a185564f2613555efdbf0a921b5ece3e50f582c57d71926a9f"
 tree_source = "mise-versions"
+
+[tools."aqua:lsd-rs/lsd"."platforms.macos-x64"]
+checksum = "sha256:00d3c50551b270bbdf7da97816e5ba7f5fd10294cd310165f7f8b5523e738b9c"
+checksum_source = "mise-versions"
+url = "https://github.com/lsd-rs/lsd/releases/download/v1.2.0/lsd-v1.2.0-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/lsd-rs/lsd/releases/assets/303319774"
+tree = "v1-sha256:ea8a90e064c68ca649359f4e6da4049de6ed3212d00da63902414277c11b77fb"
 
 [[tools."aqua:reemus-dev/gitnr"]]
 version = "0.3.1"
@@ -140,24 +157,6 @@ url = "https://github.com/reemus-dev/gitnr/releases/download/v0.3.1/gitnr-macos-
 url_api = "https://api.github.com/repos/reemus-dev/gitnr/releases/assets/534703589"
 tree = "v1-sha256:1960cd431210073a2dbc68d9d030018dd24ea8e29c4e0545f6917c0e47e65465"
 tree_source = "mise-versions"
-
-[[tools."conda:eza"]]
-version = "0.23.5"
-backend = "conda:eza"
-specifiers = ["latest"]
-
-[tools."conda:eza".options]
-channel = "conda-forge"
-
-[tools."conda:eza"."platforms.macos-arm64"]
-checksum = "sha256:cc1616505198ea7ddf137a887dfd92f68023a62e3a8462192ac1177582b1f444"
-url = "https://conda.anaconda.org/conda-forge/osx-arm64/eza-0.23.5-h6fdd925_0.conda"
-conda_deps = []
-
-[tools."conda:eza"."platforms.macos-x64"]
-checksum = "sha256:f62722ddab95130c803e104d226669446db510eeb7f268b95481366fd5696d34"
-url = "https://conda.anaconda.org/conda-forge/osx-64/eza-0.23.5-h19f9e61_0.conda"
-conda_deps = []
 
 [[tools.container]]
 version = "1.8.0"

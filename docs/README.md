@@ -370,6 +370,7 @@ to reproduce the host report. GitHub Code Scanning tracks Linux x64 and
 macOS ARM64 separately. Findings raise alerts and clean reports close
 resolved alerts. Incomplete scans and failed uploads fail the job.
 
-Mise reports the macOS Conda build of eza as unchecked. Keep that prebuilt
-backend until an alternative provides advisory coverage and works on
-Apple Silicon without a local build. Linux uses Aqua.
+Mise installs [lsd](https://github.com/lsd-rs/lsd) through Aqua on both
+macOS and Linux, so the audit covers both platforms. The listing aliases
+use One Dark colors with icons disabled. Use `l` or `ls` for a listing,
+`la` to include hidden files, `ll` for details and `lt` for a tree.

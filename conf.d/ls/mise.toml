@@ -1,14 +1,16 @@
 [tools]
-"aqua:eza-community/eza" = { version = "latest", os = ["linux"] }
-"conda:eza" = { version = "latest", os = ["macos"] }
+"aqua:lsd-rs/lsd" = "latest"
 vivid = "latest"
 
+[dotfiles]
+"~/.config/lsd/config.yaml" = { content = "icons:\n  when: never\n" }
+
 [shell_alias]
-l = "eza"
-ls = "eza"
-la = "eza --all"
-ll = "eza --long"
-lt = "eza --tree"
+l = "lsd"
+ls = "lsd"
+la = "lsd --almost-all"
+ll = "lsd --long"
+lt = "lsd --tree"
 
 [env]
 # Generated with vivid 0.11.1 using the One Dark theme in 8-bit mode.

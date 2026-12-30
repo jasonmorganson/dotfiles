@@ -147,7 +147,17 @@ test "$(getent passwd vscode | cut -d: -f7)" = /home/linuxbrew/.linuxbrew/bin/fi
     fi
     case "$PATH" in *Postgres.app*|*orbstack*|*/opt/homebrew/*|*/pnpm/bin:*) exit 1 ;; esac
 '
-"$HOME/.local/bin/mise" exec -- sh -ec 'test -n "$LS_COLORS"; vivid --version'
+"$HOME/.local/bin/mise" exec -- sh -ec '
+    test -n "$LS_COLORS"
+    vivid --version
+    lsd --version
+    mkdir "$HOME/listing-test"
+    cd "$HOME/listing-test"
+    touch .hidden visible
+    test "$(lsd --almost-all -1 --color never)" = "$(printf ".hidden\nvisible")"
+    listing=$(SHELL=/bin/sh script -qec "lsd -1 --color never" /dev/null </dev/null | tr -d "\r")
+    printf "%s\n" "$listing" | grep -Fx visible
+'
 "$HOME/.local/bin/mise" exec -- gitnr --version
 git init -q "$HOME/ignore-test"
 "$HOME/.local/bin/mise" exec -- hk --version | grep -E '^hk 2[.]'
