@@ -351,3 +351,12 @@ The updater blocks the whole batch if a platform loses a pinned signer or
 provenance method, or if either value changes. Check the Actions summary
 for the tool, platform and field. Review legitimate signer changes separately.
 New verification metadata and new releases with updated checksums are allowed.
+
+## Installation verification
+
+The shared config enables only the `provenance` category of Mise’s
+`paranoid` setting. Mise rechecks supported publisher evidence during
+installation, including locked downloads. This adds network requests and
+can stop unattended installs when an attestation service is unavailable.
+Retry when the service recovers. Keep the existing checksums, tree digests
+and signer pins intact. Project trust settings are unchanged.

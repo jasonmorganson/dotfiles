@@ -4,6 +4,7 @@ min_version = "2026.12.12"
 activate_aggressive = true
 experimental = true
 verify_installs = true
+paranoid = ["provenance"]
 
 [settings.self_update]
 auto = true
