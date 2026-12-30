@@ -1,0 +1,54 @@
+name: Mise security
+
+on:
+  schedule:
+    - cron: '23 8 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - mise.lock
+      - config.toml
+      - config.*.toml
+      - miserc.toml
+      - conf.d/**/mise*.toml
+      - .github/workflows/mise-security.yml
+      - .github/scripts/verify-mise-sarif.jq
+
+concurrency:
+  group: mise-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-24.04
+          - platform: macos-arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    env:
+      MISE_CONFIG_DIR: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5
+        with:
+          install: false
+          cache: false
+      - name: Audit shared tools
+        run: |
+          status=0
+          mise audit --format sarif > mise.sarif || status=$?
+          jq -es --argjson status "$status" -f .github/scripts/verify-mise-sarif.jq mise.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: mise.sarif
+          category: mise-${{ matrix.platform }}
+          wait-for-processing: true

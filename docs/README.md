@@ -360,3 +360,16 @@ installation, including locked downloads. This adds network requests and
 can stop unattended installs when an attestation service is unavailable.
 Retry when the service recovers. Keep the existing checksums, tree digests
 and signer pins intact. Project trust settings are unchanged.
+
+## GitHub security alerts
+
+Mise security scans the shared configuration every Monday and on pushes
+to main that change tool configuration, the lockfile or the scan itself.
+Run `MISE_CONFIG_DIR="$PWD" mise audit --format sarif` from a clean checkout
+to reproduce the host report. GitHub Code Scanning tracks Linux x64 and
+macOS ARM64 separately. Findings raise alerts and clean reports close
+resolved alerts. Incomplete scans and failed uploads fail the job.
+
+Mise reports the macOS Conda build of eza as unchecked. Keep that prebuilt
+backend until an alternative provides advisory coverage and works on
+Apple Silicon without a local build. Linux uses Aqua.
